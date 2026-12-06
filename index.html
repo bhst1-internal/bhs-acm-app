@@ -108,6 +108,20 @@
   #acm-root .panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0;overflow:hidden}
   #acm-root .panel h3{margin:0 0 10px;font-size:.875rem;font-weight:800;color:var(--ink)}
   #acm-root .panel .hint{font-size:.75rem;color:var(--line-dark);margin-bottom:8px}
+  #acm-root .export-chart-btn{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:4px;border:1px solid var(--line);font-size:.65rem;font-weight:700;color:var(--text-sec);cursor:pointer;background:var(--bg);transition:all .15s}
+  #acm-root .export-chart-btn:hover{background:var(--line);color:var(--ink)}
+  #acm-root .comp-gran-group{display:inline-flex;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:2px;gap:2px}
+  #acm-root .comp-gran-btn{border:none;background:transparent;padding:3px 8px;border-radius:5px;font-size:.66rem;font-weight:700;color:var(--text-sec);cursor:pointer;transition:all .15s;line-height:1.2}
+  #acm-root .comp-gran-btn:hover:not(.active){color:var(--ink)}
+  #acm-root .comp-gran-btn.active{background:var(--paper);color:var(--accent);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+  #acm-root #acm-comp-fs-overlay{position:fixed;inset:0;background:rgba(15,23,42,.78);z-index:99997;display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;pointer-events:none;transition:opacity .2s ease;backdrop-filter:blur(2px)}
+  #acm-root #acm-comp-fs-overlay.active{opacity:1;pointer-events:auto}
+  #acm-root #acm-comp-fs-card{background:var(--paper);border:1px solid var(--line);border-radius:14px;width:96vw;max-width:1380px;height:86vh;max-height:820px;min-height:420px;display:flex;flex-direction:column;padding:18px 20px;box-shadow:0 20px 45px rgba(15,23,42,.32)}
+  #acm-root .acm-fs-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+  #acm-root .acm-fs-title-grp{display:inline-flex;align-items:center;gap:10px;flex-wrap:nowrap;min-width:0}
+  #acm-root .acm-fs-title{margin:0;font-size:1.05rem;font-weight:800;color:var(--ink);white-space:nowrap}
+  #acm-root .acm-fs-scroll{flex:1;min-height:0;width:100%;overflow-x:auto;overflow-y:hidden;position:relative}
+  #acm-root .acm-fs-canvas-wrap{height:100%;min-width:100%;position:relative}
   #acm-root .table-panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
   #acm-root table.list{width:100%;border-collapse:collapse}
   #acm-root table.list th,#acm-root table.editrows th{text-align:left;font-size:.65rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--text-sec);background-color:var(--input-bg);padding:6px 8px;border-bottom:2px solid var(--line)}
@@ -368,7 +382,7 @@
     @page{size:A4 portrait;margin:8mm 9mm}
     body,html{margin:0;padding:0;background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     #acm-root{background:#fff!important;min-height:0!important}
-    #acm-root .topbar,#acm-root .doc-toolbar,#acm-modal-overlay,#acm-lightbox-overlay,#acm-update-banner,#acm-exit-overlay,#acm-exit-toast{display:none!important}
+    #acm-root .topbar,#acm-root .doc-toolbar,#acm-modal-overlay,#acm-lightbox-overlay,#acm-comp-fs-overlay,#acm-update-banner,#acm-exit-overlay,#acm-exit-toast{display:none!important}
     #acm-root .wrap{padding:0!important;margin:0!important;max-width:none!important}
     #acm-root .doc-scroll,#acm-root .newdoc-scroll{padding:0!important;background:transparent!important;overflow:visible!important;max-height:none!important;border-radius:0!important}
     #acm-root .doc-scale-wrap,#acm-root .newdoc-scale-wrap{width:100%!important;height:auto!important;margin:0!important}
@@ -924,6 +938,7 @@
     dashEnd: null,
     userChangedDateFilter: false,
     partsChartMode: 'parts',
+    complianceGranularity: 'monthly',
     isOnline: typeof navigator !== 'undefined' ? navigator.onLine : true,
     isSyncing: false,
     isAutoRefreshing: false,
@@ -1706,7 +1721,7 @@
   // =========================================================
   // DASHBOARD CHARTS & KPI COMPUTATION
   // =========================================================
-  let timelineChart = null, categoryChart = null, urgencyChart = null, partsChart = null, maintChart = null;
+  let timelineChart = null, categoryChart = null, urgencyChart = null, partsChart = null, maintChart = null, complianceChart = null, complianceFullChart = null;
   function ensureChartJs(cb) {
     if (window.Chart) return cb();
     let attempts = 0;
@@ -2071,6 +2086,9 @@
       maintChart.data.datasets[0].data = [mCounts['Breakdown'], mCounts['Corrective'], mCounts['Preventive']];
       maintChart.update();
     }
+    if (typeof window._acmRenderComplianceChart === 'function') {
+      window._acmRenderComplianceChart(filtered);
+    }
   }
 
   function setupDropdownFilters(wrapperId, defaultText) {
@@ -2097,7 +2115,7 @@
       
       const labelBtns = panel.querySelectorAll('button[id^="lbl-"]');
       labelBtns.forEach(b => b.style.display = 'none');
-      const extraBtns = panel.querySelectorAll('#toggle-parts-conv-btn');
+      const extraBtns = panel.querySelectorAll('#toggle-parts-conv-btn, #fullscreen-compliance-btn, #acm-comp-fs-close');
       extraBtns.forEach(b => b.style.display = 'none');
 
       let oH = '', oO = '';
@@ -2315,8 +2333,23 @@
         <div id="parts-panel-hint" class="hint">Frequency of replaced/affected parts (Top 15)</div>
         <div style="height:230px;position:relative;width:100%"><canvas id="acm-parts-chart"></canvas></div>
       </div>
-      <div class="panel" id="acm-future-panel">
-        <div style="height:287px"></div>
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <h3 style="margin:0">On-Time Compliance</h3>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <div class="comp-gran-group" role="group" aria-label="On-Time Compliance X-Axis Grouping">
+              <button type="button" class="comp-gran-btn ${state.complianceGranularity === 'daily' ? 'active' : ''}" data-comp-gran="daily">Daily</button>
+              <button type="button" class="comp-gran-btn ${state.complianceGranularity === 'weekly' ? 'active' : ''}" data-comp-gran="weekly">Weekly</button>
+              <button type="button" class="comp-gran-btn ${state.complianceGranularity === 'monthly' ? 'active' : ''}" data-comp-gran="monthly">Monthly</button>
+            </div>
+            <button type="button" class="export-chart-btn" id="fullscreen-compliance-btn" title="Open On-Time Compliance in Full Screen" style="display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:4px;border:1px solid var(--line);font-size:.65rem;font-weight:700;color:var(--text-sec);cursor:pointer;background:var(--bg)">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:13px;height:13px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg>Full Screen
+            </button>
+            <button type="button" class="export-chart-btn" id="save-compliance-btn" title="Save Section as JPEG" style="display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:4px;border:1px solid var(--line);font-size:.65rem;font-weight:700;color:var(--text-sec);cursor:pointer;background:var(--bg)"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>JPEG</button>
+          </div>
+        </div>
+        <div class="hint">Issued vs. completed on-time ACM records &amp; SLA compliance % across selected date range</div>
+        <div style="height:230px;position:relative;width:100%"><canvas id="acm-compliance-chart"></canvas></div>
       </div>
     </div>
     
@@ -2426,6 +2459,27 @@
     bindJPEGExport('save-urg-btn', 'ACM_Distribution.jpg');
     bindJPEGExport('full-view-export-btn', 'ACM_Timeline_FullView.jpg', 'full-view-modal-content');
     bindJPEGExport('save-parts-btn', 'Parts_Overview.jpg');
+    bindJPEGExport('save-compliance-btn', 'On_Time_Compliance.jpg');
+
+    document.getElementById('fullscreen-compliance-btn')?.addEventListener('click', () => {
+      if (typeof window._acmOpenComplianceFullScreen === 'function') {
+        window._acmOpenComplianceFullScreen();
+      }
+    });
+
+    container.querySelectorAll('[data-comp-gran]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nextGran = btn.getAttribute('data-comp-gran');
+        if (!nextGran || state.complianceGranularity === nextGran) return;
+        state.complianceGranularity = nextGran;
+        container.querySelectorAll('[data-comp-gran]').forEach(b => {
+          b.classList.toggle('active', b.getAttribute('data-comp-gran') === nextGran);
+        });
+        if (typeof window._acmRenderComplianceChart === 'function') {
+          window._acmRenderComplianceChart(getFilteredDashboardRecords());
+        }
+      });
+    });
 
     // Populate KPIs and ACM List immediately even before Chart.js finishes loading
     updateDashboardUI();
@@ -2791,6 +2845,487 @@
           updateDashboardUI();
         });
       }
+
+      function isAcmRecordOnTime(r) {
+        if (getStatus(r) !== 'done') return false;
+        const t0 = getExactTs(r.happeningDate, r.dd, r.mm, r.yy, r.timeOfHappening);
+        const t1 = getExactTs(r.actionDate, r.actDd, r.actMm, r.actYy, r.actEndTime);
+        if (!t0 || !t1 || !URGENCY_MS[r.urgency]) return false;
+        return (t1 - t0) <= URGENCY_MS[r.urgency];
+      }
+
+      function buildComplianceChartConfig(recsList, isFullScreen = false) {
+        const gran = state.complianceGranularity || 'monthly';
+        const isMobileChart = window.innerWidth <= 640;
+        const sDateVal = document.getElementById('dash-start')?.value;
+        const eDateVal = document.getElementById('dash-end')?.value;
+        const fallbackBounds = getDefaultDateBounds();
+        const startIso = normalizeDateStr(sDateVal) || fallbackBounds.defStart;
+        const endIso = normalizeDateStr(eDateVal) || fallbackBounds.defEnd;
+
+        const parseLocalIso = iso => {
+          const p = String(iso || '').split('-');
+          if (p.length !== 3) return new Date();
+          return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+        };
+        const toLocalIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const shortMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+        const getWeekStartMonday = d => {
+          const copy = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+          const day = copy.getDay();
+          const diff = day === 0 ? -6 : 1 - day;
+          copy.setDate(copy.getDate() + diff);
+          return copy;
+        };
+        const getIsoWeekNum = d => {
+          const target = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+          const dayNr = (target.getUTCDay() + 6) % 7;
+          target.setUTCDate(target.getUTCDate() - dayNr + 3);
+          const firstThursday = target.valueOf();
+          target.setUTCMonth(0, 1);
+          if (target.getUTCDay() !== 4) {
+            target.setUTCMonth(0, 1 + ((4 - target.getUTCDay()) + 7) % 7);
+          }
+          return 1 + Math.ceil((firstThursday - target) / 604800000);
+        };
+
+        const startDt = parseLocalIso(startIso);
+        const endDt = parseLocalIso(endIso);
+        const safeStart = startDt <= endDt ? startDt : endDt;
+        const safeEnd = startDt <= endDt ? endDt : startDt;
+
+        const bucketMap = new Map();
+        const registerBucket = (key, label) => {
+          if (!bucketMap.has(key)) bucketMap.set(key, { key, label, total: 0, onTime: 0 });
+        };
+
+        if (gran === 'daily') {
+          const spanDays = Math.max(1, Math.round((safeEnd - safeStart) / 86400000) + 1);
+          const maxBuckets = isFullScreen ? 180 : 90;
+          const stepDays = spanDays > maxBuckets ? Math.ceil(spanDays / maxBuckets) : 1;
+          const cur = new Date(safeStart.getFullYear(), safeStart.getMonth(), safeStart.getDate());
+          while (cur <= safeEnd) {
+            const iso = toLocalIso(cur);
+            const lbl = `${String(cur.getDate()).padStart(2, '0')} ${shortMonths[cur.getMonth()]}`;
+            registerBucket(iso, lbl);
+            cur.setDate(cur.getDate() + stepDays);
+          }
+        } else if (gran === 'weekly') {
+          const curMon = getWeekStartMonday(safeStart);
+          const endMon = getWeekStartMonday(safeEnd);
+          while (curMon <= endMon) {
+            const key = toLocalIso(curMon);
+            const wk = String(getIsoWeekNum(curMon)).padStart(2, '0');
+            const lbl = `W${wk} (${String(curMon.getDate()).padStart(2, '0')} ${shortMonths[curMon.getMonth()]})`;
+            registerBucket(key, lbl);
+            curMon.setDate(curMon.getDate() + 7);
+          }
+        } else {
+          const curM = new Date(safeStart.getFullYear(), safeStart.getMonth(), 1);
+          const endM = new Date(safeEnd.getFullYear(), safeEnd.getMonth(), 1);
+          while (curM <= endM) {
+            const key = `${curM.getFullYear()}-${String(curM.getMonth() + 1).padStart(2, '0')}`;
+            const lbl = `${shortMonths[curM.getMonth()]} ${curM.getFullYear()}`;
+            registerBucket(key, lbl);
+            curM.setMonth(curM.getMonth() + 1);
+          }
+        }
+
+        const resolveBucketForDate = d => {
+          if (gran === 'daily') {
+            const exactIso = toLocalIso(d);
+            if (bucketMap.has(exactIso)) return bucketMap.get(exactIso);
+            let nearest = null;
+            for (const b of bucketMap.values()) {
+              if (b.key <= exactIso) nearest = b;
+              else break;
+            }
+            return nearest || Array.from(bucketMap.values())[0] || null;
+          }
+          if (gran === 'weekly') {
+            const monIso = toLocalIso(getWeekStartMonday(d));
+            if (!bucketMap.has(monIso)) {
+              const monDt = getWeekStartMonday(d);
+              const wk = String(getIsoWeekNum(monDt)).padStart(2, '0');
+              registerBucket(monIso, `W${wk} (${String(monDt.getDate()).padStart(2, '0')} ${shortMonths[monDt.getMonth()]})`);
+            }
+            return bucketMap.get(monIso);
+          }
+          const mKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+          if (!bucketMap.has(mKey)) {
+            registerBucket(mKey, `${shortMonths[d.getMonth()]} ${d.getFullYear()}`);
+          }
+          return bucketMap.get(mKey);
+        };
+
+        recsList.forEach(r => {
+          const actualIso = toIsoDateStr(r.happeningDate, r.dd, r.mm, r.yy);
+          const refDate = actualIso ? parseLocalIso(actualIso) : new Date(Number(r.createdAt) || Date.now());
+          const bucket = resolveBucketForDate(refDate);
+          if (!bucket) return;
+          bucket.total += 1;
+          if (isAcmRecordOnTime(r)) bucket.onTime += 1;
+        });
+
+        const buckets = Array.from(bucketMap.values());
+        const labels = buckets.map(b => b.label);
+        const totalSeries = buckets.map(b => b.total);
+        const onTimeSeries = buckets.map(b => b.onTime);
+        const pctSeries = buckets.map(b => (b.total > 0 ? Number(((b.onTime / b.total) * 100).toFixed(1)) : null));
+        const xTitleMap = { daily: 'Date (Daily)', weekly: 'Week', monthly: 'Month Year' };
+
+        const complianceOverlayPlugin = {
+          id: isFullScreen ? 'complianceOverlayPluginFS' : 'complianceOverlayPlugin',
+          afterDatasetsDraw: c => {
+            const { ctx, chartArea, scales } = c;
+            if (!chartArea || !scales || !scales.y1) return;
+            const yTarget = scales.y1.getPixelForValue(85);
+
+            ctx.save();
+            let targetBoxBounds = null;
+            if (yTarget >= chartArea.top && yTarget <= chartArea.bottom) {
+              ctx.beginPath();
+              ctx.setLineDash([4, 4]);
+              ctx.strokeStyle = 'rgba(37, 99, 235, 0.48)';
+              ctx.lineWidth = 1.25;
+              ctx.moveTo(chartArea.left, yTarget);
+              ctx.lineTo(chartArea.right, yTarget);
+              ctx.stroke();
+              ctx.setLineDash([]);
+
+              const badgeTxt = 'Target (85%)';
+              ctx.font = `bold ${isFullScreen ? 11 : 9.5}px ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+              const bw = ctx.measureText(badgeTxt).width + 12;
+              const bh = isFullScreen ? 18 : 16;
+              const bx = Math.max(chartArea.left + 6, chartArea.right - bw - 6);
+              const by = Math.max(chartArea.top + 2, Math.min(chartArea.bottom - bh - 2, yTarget - bh / 2));
+              targetBoxBounds = { left: bx, right: bx + bw, top: by, bottom: by + bh };
+
+              ctx.fillStyle = 'rgba(239, 246, 255, 0.96)';
+              ctx.strokeStyle = 'rgba(37, 99, 235, 0.65)';
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 4);
+              else ctx.rect(bx, by, bw, bh);
+              ctx.fill();
+              ctx.stroke();
+
+              ctx.fillStyle = '#1d4ed8';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(badgeTxt, bx + bw / 2, by + bh / 2);
+            }
+
+            const lineMeta = c.getDatasetMeta(0);
+            const placedBoxes = [];
+            const overlaps = (a, b) => !(a.right + 3 < b.left || a.left - 3 > b.right || a.bottom + 2 < b.top || a.top - 2 > b.bottom);
+
+            if (lineMeta && Array.isArray(lineMeta.data)) {
+              lineMeta.data.forEach((pt, idx) => {
+                const pct = pctSeries[idx];
+                if (pct === null) return;
+                const pctLabel = Number.isInteger(pct) ? `${pct}%` : `${pct.toFixed(1)}%`;
+                const txt = `${labels[idx]} (${pctLabel})`;
+                ctx.font = `bold ${isFullScreen ? 10.5 : 9.5}px ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+                const tw = ctx.measureText(txt).width;
+                const padX = isFullScreen ? 6 : 5;
+                const boxW = tw + padX * 2;
+                const boxH = isFullScreen ? 17 : 15;
+
+                let drawX = pt.x;
+                if (drawX - boxW / 2 < chartArea.left + 4) drawX = chartArea.left + boxW / 2 + 4;
+                if (drawX + boxW / 2 > chartArea.right - 4) drawX = chartArea.right - boxW / 2 - 4;
+
+                let drawY = Math.max(chartArea.top + boxH + 4, pt.y - 9);
+
+                if (
+                  targetBoxBounds &&
+                  drawY >= targetBoxBounds.top - 3 &&
+                  (drawY - boxH) <= targetBoxBounds.bottom + 3 &&
+                  (drawX + boxW / 2) > targetBoxBounds.left - 4
+                ) {
+                  drawY = Math.max(chartArea.top + boxH + 3, targetBoxBounds.top - 4);
+                }
+
+                let candidate = { left: drawX - boxW / 2, right: drawX + boxW / 2, top: drawY - boxH, bottom: drawY };
+                if (placedBoxes.some(prev => overlaps(candidate, prev))) {
+                  const belowY = Math.min(chartArea.bottom - 4, pt.y + boxH + 9);
+                  const belowBox = { left: drawX - boxW / 2, right: drawX + boxW / 2, top: belowY - boxH, bottom: belowY };
+                  if (!placedBoxes.some(prev => overlaps(belowBox, prev)) && (!targetBoxBounds || !overlaps(belowBox, targetBoxBounds))) {
+                    drawY = belowY;
+                    candidate = belowBox;
+                  } else {
+                    const higherY = Math.max(chartArea.top + boxH + 2, drawY - (boxH + 4));
+                    drawY = higherY;
+                    candidate = { left: drawX - boxW / 2, right: drawX + boxW / 2, top: drawY - boxH, bottom: drawY };
+                  }
+                }
+                placedBoxes.push(candidate);
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+                ctx.strokeStyle = 'rgba(37, 99, 235, 0.45)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                if (ctx.roundRect) ctx.roundRect(drawX - boxW / 2, drawY - boxH, boxW, boxH, 4);
+                else ctx.rect(drawX - boxW / 2, drawY - boxH, boxW, boxH);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#1f2937';
+                ctx.fillText(txt, drawX, drawY - boxH / 2);
+              });
+            }
+            ctx.restore();
+          }
+        };
+
+        return {
+          bucketCount: buckets.length,
+          config: {
+            type: 'bar',
+            plugins: [customBgPlugin, complianceOverlayPlugin],
+            data: {
+              labels,
+              datasets: [
+                {
+                  type: 'line',
+                  label: 'On-Time Compliance %',
+                  data: pctSeries,
+                  yAxisID: 'y1',
+                  order: 1,
+                  borderColor: 'rgba(37, 99, 235, 0.92)',
+                  backgroundColor: 'rgba(37, 99, 235, 0.16)',
+                  borderWidth: isFullScreen ? 2.6 : 2.25,
+                  tension: 0,
+                  spanGaps: true,
+                  pointRadius: isFullScreen ? 5.5 : 4.5,
+                  pointHoverRadius: isFullScreen ? 7.5 : 6.5,
+                  pointBackgroundColor: 'rgba(37, 99, 235, 1)',
+                  pointBorderColor: '#ffffff',
+                  pointBorderWidth: 1.8
+                },
+                {
+                  type: 'bar',
+                  label: 'Completed On-Time',
+                  data: onTimeSeries,
+                  yAxisID: 'y',
+                  order: 2,
+                  backgroundColor: 'rgba(5, 150, 105, 0.5)',
+                  borderColor: 'rgba(5, 150, 105, 1)',
+                  borderWidth: 1,
+                  borderRadius: 3,
+                  grouped: false,
+                  categoryPercentage: 0.72,
+                  barPercentage: 0.44
+                },
+                {
+                  type: 'bar',
+                  label: 'Total ACM',
+                  data: totalSeries,
+                  yAxisID: 'y',
+                  order: 3,
+                  backgroundColor: 'rgba(156, 163, 175, 0.35)',
+                  borderColor: 'rgba(156, 163, 175, 0.95)',
+                  borderWidth: 1,
+                  borderRadius: 3,
+                  grouped: false,
+                  categoryPercentage: 0.72,
+                  barPercentage: 0.84
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              layout: { padding: { top: 8, right: 6 } },
+              interaction: { mode: 'index', intersect: false },
+              plugins: {
+                customCanvasBackgroundColor: { color: '#ffffff' },
+                legend: {
+                  position: 'top',
+                  align: 'end',
+                  labels: {
+                    usePointStyle: true,
+                    pointStyle: 'circle',
+                    boxWidth: 7,
+                    padding: isFullScreen ? 14 : 10,
+                    font: { size: isFullScreen ? 11.5 : 10 },
+                    sort: (a, b) => {
+                      const pref = { 'Total ACM': 1, 'Completed On-Time': 2, 'On-Time Compliance %': 3 };
+                      return (pref[a.text] || 9) - (pref[b.text] || 9);
+                    }
+                  }
+                },
+                tooltip: {
+                  backgroundColor: 'rgba(17, 24, 39, 0.95)',
+                  titleFont: { size: 13, weight: 'bold' },
+                  bodyFont: { size: 12 },
+                  padding: 10,
+                  cornerRadius: 8,
+                  callbacks: {
+                    label: c => {
+                      if (c.dataset.yAxisID === 'y1') {
+                        return c.raw === null ? ` ${c.dataset.label}: No ACM records` : ` ${c.dataset.label}: ${Number(c.raw).toFixed(1)}%`;
+                      }
+                      return ` ${c.dataset.label}: ${c.raw || 0}`;
+                    }
+                  }
+                }
+              },
+              scales: {
+                x: {
+                  grid: { display: false },
+                  afterDataLimits: axis => {
+                    const cnt = Math.max(1, labels.length);
+                    axis.max += Math.min(1.45, Math.max(0.38, cnt * 0.1));
+                  },
+                  title: { display: true, text: xTitleMap[gran] || 'Month Year', font: { size: isFullScreen ? 12 : 11, weight: 'bold' }, color: '#374151' },
+                  ticks: { font: { size: isFullScreen ? 11 : 10 }, maxRotation: isMobileChart ? 35 : 20, minRotation: 0 }
+                },
+                y: {
+                  type: 'linear',
+                  position: 'left',
+                  beginAtZero: true,
+                  afterDataLimits: axis => {
+                    const maxVal = Math.max(axis.max || 0, 1);
+                    const extraTop = Math.max(1, Math.ceil(maxVal * 0.25));
+                    axis.max = maxVal + extraTop;
+                  },
+                  grid: { color: 'rgba(229, 231, 235, 0.65)' },
+                  title: { display: true, text: 'Total Memo', font: { size: isFullScreen ? 12 : 11, weight: 'bold' }, color: '#374151' },
+                  ticks: { stepSize: 1, precision: 0, font: { size: isFullScreen ? 11 : 10 } }
+                },
+                y1: {
+                  type: 'linear',
+                  position: 'right',
+                  min: 0,
+                  max: 122,
+                  grid: { drawOnChartArea: false },
+                  title: { display: true, text: 'On-Time Compliance %', font: { size: isFullScreen ? 12 : 11, weight: 'bold' }, color: '#374151' },
+                  ticks: {
+                    stepSize: 10,
+                    font: { size: isFullScreen ? 11 : 10 },
+                    callback: v => (v <= 100 ? `${v}%` : '')
+                  }
+                }
+              }
+            }
+          }
+        };
+      }
+
+      function renderComplianceFullScreenChart(recs) {
+        const overlay = document.getElementById('acm-comp-fs-overlay');
+        if (!overlay || typeof window.Chart === 'undefined') return;
+        if (complianceFullChart) {
+          complianceFullChart.destroy();
+          complianceFullChart = null;
+        }
+        const built = buildComplianceChartConfig(recs, true);
+        const wrapEl = overlay.querySelector('#acm-fs-canvas-wrap');
+        if (wrapEl) {
+          wrapEl.style.width = built.bucketCount > 14 ? `${built.bucketCount * 64}px` : '100%';
+        }
+        const fsCanvas = overlay.querySelector('#acm-compliance-full-chart');
+        if (fsCanvas) {
+          complianceFullChart = new Chart(fsCanvas, built.config);
+        }
+      }
+
+      function renderComplianceCardChart(recs) {
+        const compCtx = document.getElementById('acm-compliance-chart');
+        if (compCtx && typeof window.Chart !== 'undefined') {
+          if (complianceChart) {
+            complianceChart.destroy();
+            complianceChart = null;
+          }
+          const built = buildComplianceChartConfig(recs, false);
+          complianceChart = new Chart(compCtx, built.config);
+        }
+        const fsOverlay = document.getElementById('acm-comp-fs-overlay');
+        if (fsOverlay && fsOverlay.classList.contains('active')) {
+          renderComplianceFullScreenChart(recs);
+        }
+      }
+
+      function openComplianceFullScreen() {
+        let overlay = document.getElementById('acm-comp-fs-overlay');
+        if (!overlay) {
+          overlay = document.createElement('div');
+          overlay.id = 'acm-comp-fs-overlay';
+          overlay.innerHTML = `
+            <div id="acm-comp-fs-card" class="panel" style="border-radius:14px">
+              <div class="acm-fs-head">
+                <div class="acm-fs-title-grp">
+                  <h3 class="acm-fs-title">On-Time Compliance</h3>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  <div class="comp-gran-group" role="group" aria-label="Full Screen On-Time Compliance Grouping">
+                    <button type="button" class="comp-gran-btn" data-fs-comp-gran="daily">Daily</button>
+                    <button type="button" class="comp-gran-btn" data-fs-comp-gran="weekly">Weekly</button>
+                    <button type="button" class="comp-gran-btn" data-fs-comp-gran="monthly">Monthly</button>
+                  </div>
+                  <button type="button" class="export-chart-btn" id="save-compliance-fs-btn" title="Save Full Screen Chart as JPEG">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>JPEG
+                  </button>
+                  <button type="button" class="btn btn-ghost btn-sm export-chart-btn" id="acm-comp-fs-close">✕ Close</button>
+                </div>
+              </div>
+              <div class="hint" style="margin-bottom:10px">Issued vs. completed on-time ACM records &amp; SLA compliance % across selected date range (scroll horizontally if daily range is wide)</div>
+              <div class="acm-fs-scroll">
+                <div class="acm-fs-canvas-wrap" id="acm-fs-canvas-wrap">
+                  <canvas id="acm-compliance-full-chart"></canvas>
+                </div>
+              </div>
+            </div>
+          `;
+
+          const closeOverlay = () => {
+            overlay.classList.remove('active');
+            if (complianceFullChart) {
+              complianceFullChart.destroy();
+              complianceFullChart = null;
+            }
+          };
+
+          overlay.addEventListener('click', e => { if (e.target === overlay) closeOverlay(); });
+          overlay.querySelector('#acm-comp-fs-close').addEventListener('click', closeOverlay);
+          document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && overlay.classList.contains('active')) closeOverlay();
+          });
+
+          overlay.querySelectorAll('[data-fs-comp-gran]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const nextGran = btn.getAttribute('data-fs-comp-gran');
+              if (!nextGran || state.complianceGranularity === nextGran) return;
+              state.complianceGranularity = nextGran;
+              ROOT.querySelectorAll('[data-comp-gran], [data-fs-comp-gran]').forEach(b => {
+                const val = b.getAttribute('data-comp-gran') || b.getAttribute('data-fs-comp-gran');
+                b.classList.toggle('active', val === nextGran);
+              });
+              renderComplianceCardChart(getFilteredDashboardRecords());
+            });
+          });
+
+          if (overlay.parentNode !== ROOT) ROOT.appendChild(overlay);
+          bindJPEGExport('save-compliance-fs-btn', 'On_Time_Compliance_FullScreen.jpg');
+        } else if (overlay.parentNode !== ROOT) {
+          ROOT.appendChild(overlay);
+        }
+
+        overlay.querySelectorAll('[data-fs-comp-gran]').forEach(b => {
+          b.classList.toggle('active', b.getAttribute('data-fs-comp-gran') === state.complianceGranularity);
+        });
+
+        overlay.classList.add('active');
+        requestAnimationFrame(() => renderComplianceFullScreenChart(getFilteredDashboardRecords()));
+      }
+
+      window._acmRenderComplianceChart = renderComplianceCardChart;
+      window._acmOpenComplianceFullScreen = openComplianceFullScreen;
 
       updateDashboardUI();
     });
@@ -4193,7 +4728,16 @@
       return;
     }
 
-    // 2. Close timeline Full View modal if open
+    // 2. Close On-Time Compliance Full Screen or timeline Full View modal if open
+    const compFs = document.getElementById('acm-comp-fs-overlay');
+    if (compFs && compFs.classList.contains('active')) {
+      compFs.classList.remove('active');
+      if (complianceFullChart) {
+        complianceFullChart.destroy();
+        complianceFullChart = null;
+      }
+      return;
+    }
     const fv = document.getElementById('full-view-overlay');
     if (fv && fv.style.display === 'flex') {
       fv.style.display = 'none';
