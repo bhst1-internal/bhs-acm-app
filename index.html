@@ -94,11 +94,17 @@
   #acm-root .charts-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
   @media (max-width:980px){#acm-root .charts-grid{grid-template-columns:minmax(0,1fr)}}
   #acm-root .dual-donut-wrap{display:flex;align-items:stretch;gap:10px;height:230px;width:100%}
-  #acm-root .dual-donut-col{flex:1;min-width:0;display:flex;flex-direction:column}
-  #acm-root .dual-donut-sub{font-size:.66rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--text-sec);text-align:center;margin-bottom:4px;flex-shrink:0}
-  #acm-root .dual-donut-stage{flex:1;min-height:0;position:relative;width:100%}
+  #acm-root .dual-donut-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
+  #acm-root .dual-donut-sub{font-size:.68rem;font-weight:400;text-transform:uppercase;letter-spacing:.05em;color:var(--text-sec);text-align:center;margin-bottom:2px;flex-shrink:0}
+  #acm-root .dual-donut-stage{flex:1 1 auto;min-height:0;position:relative;width:100%}
+  #acm-root .dual-donut-legend{height:36px;flex-shrink:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;padding-top:2px}
+  #acm-root .dual-donut-leg-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:nowrap;width:100%}
+  #acm-root .dual-donut-leg-item{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;line-height:1.15;color:var(--ink-light);cursor:pointer;user-select:none;white-space:nowrap;transition:opacity .15s}
+  #acm-root .dual-donut-leg-item:hover{color:var(--ink)}
+  #acm-root .dual-donut-leg-item.is-hidden{text-decoration:line-through;opacity:.45}
+  #acm-root .dual-donut-leg-dot{width:7px;height:7px;border-radius:999px;flex-shrink:0;border-width:1px;border-style:solid}
   #acm-root .dual-donut-sep{width:1px;background:var(--line);margin:4px 0;flex-shrink:0}
-  @media (max-width:520px){#acm-root .dual-donut-wrap{flex-direction:column;height:380px}#acm-root .dual-donut-sep{width:100%;height:1px;margin:2px 0}}
+  @media (max-width:520px){#acm-root .dual-donut-wrap{flex-direction:column;height:400px}#acm-root .dual-donut-sep{width:100%;height:1px;margin:2px 0}}
   #acm-root .panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0;overflow:hidden}
   #acm-root .panel h3{margin:0 0 10px;font-size:.875rem;font-weight:800;color:var(--ink)}
   #acm-root .panel .hint{font-size:.75rem;color:var(--line-dark);margin-bottom:8px}
@@ -2261,7 +2267,7 @@
       </div>
       <div class="panel">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-          <h3 style="margin:0">Urgency Distribution</h3>
+          <h3 style="margin:0">ACM Distribution</h3>
           <div style="display:flex;gap:6px"><button class="export-chart-btn" id="lbl-urg-btn" title="Toggle Data Labels" style="display:inline-flex;align-items:center;padding:4px 8px;border-radius:4px;border:1px solid var(--line);font-size:.65rem;font-weight:700;color:var(--text-sec);cursor:pointer;background:var(--bg);transition:all 0.2s">Label</button><button class="export-chart-btn" id="save-urg-btn" title="Save Section as JPEG" style="display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:4px;border:1px solid var(--line);font-size:.65rem;font-weight:700;color:var(--text-sec);cursor:pointer;background:var(--bg);transition:all 0.2s"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>JPEG</button></div>
         </div>
         <div class="hint">Distribution of filtered records by urgency level and maintenance type</div>
@@ -2269,11 +2275,28 @@
           <div class="dual-donut-col">
             <div class="dual-donut-sub">Urgency Level</div>
             <div class="dual-donut-stage"><canvas id="acm-urgency-chart"></canvas></div>
+            <div class="dual-donut-legend" id="acm-urgency-legend">
+              <div class="dual-donut-leg-row">
+                <span class="dual-donut-leg-item" data-donut-target="urg" data-slice-idx="0"><span class="dual-donut-leg-dot" style="background:rgba(220, 38, 38, 0.45);border-color:rgba(220, 38, 38, 1)"></span>Very Critical</span>
+                <span class="dual-donut-leg-item" data-donut-target="urg" data-slice-idx="1"><span class="dual-donut-leg-dot" style="background:rgba(217, 119, 6, 0.45);border-color:rgba(217, 119, 6, 1)"></span>Within 24hrs</span>
+              </div>
+              <div class="dual-donut-leg-row">
+                <span class="dual-donut-leg-item" data-donut-target="urg" data-slice-idx="2"><span class="dual-donut-leg-dot" style="background:rgba(234, 179, 8, 0.45);border-color:rgba(234, 179, 8, 1)"></span>Within 1 week</span>
+                <span class="dual-donut-leg-item" data-donut-target="urg" data-slice-idx="3"><span class="dual-donut-leg-dot" style="background:rgba(37, 99, 235, 0.45);border-color:rgba(37, 99, 235, 1)"></span>Within 2 months</span>
+              </div>
+            </div>
           </div>
           <div class="dual-donut-sep"></div>
           <div class="dual-donut-col">
             <div class="dual-donut-sub">Maintenance Type</div>
             <div class="dual-donut-stage"><canvas id="acm-maint-chart"></canvas></div>
+            <div class="dual-donut-legend" id="acm-maint-legend">
+              <div class="dual-donut-leg-row">
+                <span class="dual-donut-leg-item" data-donut-target="maint" data-slice-idx="0"><span class="dual-donut-leg-dot" style="background:rgba(124, 58, 237, 0.45);border-color:rgba(124, 58, 237, 1)"></span>Breakdown</span>
+                <span class="dual-donut-leg-item" data-donut-target="maint" data-slice-idx="1"><span class="dual-donut-leg-dot" style="background:rgba(8, 145, 178, 0.45);border-color:rgba(8, 145, 178, 1)"></span>Corrective</span>
+                <span class="dual-donut-leg-item" data-donut-target="maint" data-slice-idx="2"><span class="dual-donut-leg-dot" style="background:rgba(5, 150, 105, 0.45);border-color:rgba(5, 150, 105, 1)"></span>Preventive</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -2400,7 +2423,7 @@
 
     bindJPEGExport('save-chart-btn', 'ACM_Timeline.jpg');
     bindJPEGExport('save-cat-btn', 'Fault_Category.jpg');
-    bindJPEGExport('save-urg-btn', 'Urgency_Distribution.jpg');
+    bindJPEGExport('save-urg-btn', 'ACM_Distribution.jpg');
     bindJPEGExport('full-view-export-btn', 'ACM_Timeline_FullView.jpg', 'full-view-modal-content');
     bindJPEGExport('save-parts-btn', 'Parts_Overview.jpg');
 
@@ -2617,16 +2640,16 @@
           const meta = c.getDatasetMeta(0);
           const centerX = meta.data.length ? meta.data[0].x : w/2;
           const centerY = meta.data.length ? meta.data[0].y : h/2;
-          const numPx = Math.max(14, Math.round(h / 11));
-          const subPx = Math.max(9, Math.round(h / 22));
+          const numPx = Math.max(15, Math.round(h / 9.5));
+          const subPx = Math.max(9.5, Math.round(h / 19));
 
           ctx.font = `800 ${numPx}px sans-serif`;
           ctx.textBaseline = "middle";
           ctx.textAlign = "center";
           ctx.fillStyle = "#1f2937";
           
-          const tot = c.data.datasets[0].data.reduce((a,b)=>a+b,0);
-          ctx.fillText(tot.toString(), centerX, centerY - Math.round(subPx * 0.65));
+          const tot = c.data.datasets[0].data.reduce((a,b,idx)=>a + (c.getDataVisibility(idx) ? b : 0),0);
+          ctx.fillText(tot.toString(), centerX, centerY - Math.round(subPx * 0.68));
           
           ctx.font = `600 ${subPx}px sans-serif`;
           ctx.fillStyle = "#6b7280";
@@ -2640,11 +2663,11 @@
         afterDatasetsDraw: c => { 
           if(c.config.type!=='doughnut') return; 
           const showValues = c.config.options.plugins.sliceLabels?.display;
-          const ctx=c.ctx, ds=c.data.datasets[0], tot=ds.data.reduce((a,b)=>a+b,0); 
+          const ctx=c.ctx, ds=c.data.datasets[0], tot=ds.data.reduce((a,b,idx)=>a + (c.getDataVisibility(idx) ? b : 0),0); 
           if(!tot) return; 
-          const lblPx = Math.max(10, Math.round(c.height / 18));
+          const lblPx = Math.max(10.5, Math.round(c.height / 16.5));
           c.getDatasetMeta(0).data.forEach((sec,i) => { 
-            if(!ds.data[i]) return; 
+            if(!ds.data[i] || !c.getDataVisibility(i)) return; 
             const pos=sec.tooltipPosition(); 
             ctx.save();
             ctx.fillStyle='#1f2937'; 
@@ -2671,10 +2694,23 @@
         }
       };
 
+      const sharedDoughnutOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '48%',
+        radius: '92%',
+        layout: { padding: 4 },
+        plugins: {
+          sliceLabels: { display: false },
+          legend: { display: false },
+          tooltip: sharedDoughnutTooltip
+        }
+      };
+
       const urgCtx = document.getElementById('acm-urgency-chart');
       if (urgCtx) {
         if(urgencyChart) urgencyChart.destroy();
-        urgencyChart = new Chart(urgCtx, { type: 'doughnut', plugins: [customBgPlugin, centerTextPlugin, sliceLabelsPlugin], data: { labels:['Very Critical', 'Within 24hrs', 'Within 1 week', 'Within 2 months'], datasets:[{data:[0,0,0,0], backgroundColor:['rgba(220, 38, 38, 0.45)', 'rgba(217, 119, 6, 0.45)', 'rgba(234, 179, 8, 0.45)', 'rgba(37, 99, 235, 0.45)'], borderColor:['rgba(220, 38, 38, 1)', 'rgba(217, 119, 6, 1)', 'rgba(234, 179, 8, 1)', 'rgba(37, 99, 235, 1)'], borderWidth:1, hoverOffset:4}] }, options: { responsive:true, maintainAspectRatio:false, cutout:'48%', plugins:{ sliceLabels:{display:false}, legend:{position:'bottom', labels:{usePointStyle:true, pointStyle:'circle', boxWidth:7, padding:6, font:{size:9.5}}}, tooltip: sharedDoughnutTooltip } } });
+        urgencyChart = new Chart(urgCtx, { type: 'doughnut', plugins: [customBgPlugin, centerTextPlugin, sliceLabelsPlugin], data: { labels:['Very Critical', 'Within 24hrs', 'Within 1 week', 'Within 2 months'], datasets:[{data:[0,0,0,0], backgroundColor:['rgba(220, 38, 38, 0.45)', 'rgba(217, 119, 6, 0.45)', 'rgba(234, 179, 8, 0.45)', 'rgba(37, 99, 235, 0.45)'], borderColor:['rgba(220, 38, 38, 1)', 'rgba(217, 119, 6, 1)', 'rgba(234, 179, 8, 1)', 'rgba(37, 99, 235, 1)'], borderWidth:1, hoverOffset:4}] }, options: JSON.parse(JSON.stringify({ ...sharedDoughnutOptions, plugins: { ...sharedDoughnutOptions.plugins, tooltip: sharedDoughnutTooltip } })) });
       }
 
       const partsCtx = document.getElementById('acm-parts-chart');
@@ -2692,10 +2728,22 @@
         if(maintChart) maintChart.destroy();
         maintChart = new Chart(maintCtx, { 
           type: 'doughnut', plugins: [customBgPlugin, centerTextPlugin, sliceLabelsPlugin], 
-          data: { labels:['Breakdown', 'Corrective', 'Preventive'], datasets:[{data:[0,0,0], backgroundColor:['rgba(220, 38, 38, 0.45)', 'rgba(217, 119, 6, 0.45)', 'rgba(37, 99, 235, 0.45)'], borderColor:['rgba(220, 38, 38, 1)', 'rgba(217, 119, 6, 1)', 'rgba(37, 99, 235, 1)'], borderWidth:1, hoverOffset:4}] }, 
-          options: { responsive:true, maintainAspectRatio:false, cutout:'48%', plugins:{ sliceLabels:{display:false}, legend:{position:'bottom', labels:{usePointStyle:true, pointStyle:'circle', boxWidth:7, padding:8, font:{size:10}}}, tooltip: sharedDoughnutTooltip } } 
+          data: { labels:['Breakdown', 'Corrective', 'Preventive'], datasets:[{data:[0,0,0], backgroundColor:['rgba(124, 58, 237, 0.45)', 'rgba(8, 145, 178, 0.45)', 'rgba(5, 150, 105, 0.45)'], borderColor:['rgba(124, 58, 237, 1)', 'rgba(8, 145, 178, 1)', 'rgba(5, 150, 105, 1)'], borderWidth:1, hoverOffset:4}] }, 
+          options: JSON.parse(JSON.stringify({ ...sharedDoughnutOptions, plugins: { ...sharedDoughnutOptions.plugins, tooltip: sharedDoughnutTooltip } }))
         });
       }
+
+      document.querySelectorAll('.dual-donut-leg-item').forEach(item => {
+        item.addEventListener('click', () => {
+          const target = item.getAttribute('data-donut-target');
+          const idx = Number(item.getAttribute('data-slice-idx'));
+          const ch = target === 'urg' ? urgencyChart : maintChart;
+          if (!ch || isNaN(idx)) return;
+          ch.toggleDataVisibility(idx);
+          item.classList.toggle('is-hidden', !ch.getDataVisibility(idx));
+          ch.update();
+        });
+      });
 
       const bindLbl = (btnId, chartObjs, pluginId) => {
         const btn = document.getElementById(btnId);
