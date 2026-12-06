@@ -93,6 +93,12 @@
   #acm-root [data-tooltip]:hover::before{content:'';position:absolute;bottom:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#111827;margin-bottom:-2px;pointer-events:none;z-index:100}
   #acm-root .charts-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
   @media (max-width:980px){#acm-root .charts-grid{grid-template-columns:minmax(0,1fr)}}
+  #acm-root .dual-donut-wrap{display:flex;align-items:stretch;gap:10px;height:230px;width:100%}
+  #acm-root .dual-donut-col{flex:1;min-width:0;display:flex;flex-direction:column}
+  #acm-root .dual-donut-sub{font-size:.66rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--text-sec);text-align:center;margin-bottom:4px;flex-shrink:0}
+  #acm-root .dual-donut-stage{flex:1;min-height:0;position:relative;width:100%}
+  #acm-root .dual-donut-sep{width:1px;background:var(--line);margin:4px 0;flex-shrink:0}
+  @media (max-width:520px){#acm-root .dual-donut-wrap{flex-direction:column;height:380px}#acm-root .dual-donut-sep{width:100%;height:1px;margin:2px 0}}
   #acm-root .panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0;overflow:hidden}
   #acm-root .panel h3{margin:0 0 10px;font-size:.875rem;font-weight:800;color:var(--ink)}
   #acm-root .panel .hint{font-size:.75rem;color:var(--line-dark);margin-bottom:8px}
@@ -2251,15 +2257,25 @@
           <div style="display:flex;gap:6px"><button class="export-chart-btn" id="lbl-cat-btn" title="Toggle Data Labels" style="display:inline-flex;align-items:center;padding:4px 8px;border-radius:4px;border:1px solid var(--line);font-size:.65rem;font-weight:700;color:var(--text-sec);cursor:pointer;background:var(--bg);transition:all 0.2s">Label</button><button class="export-chart-btn" id="save-cat-btn" title="Save Section as JPEG" style="display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:4px;border:1px solid var(--line);font-size:.65rem;font-weight:700;color:var(--text-sec);cursor:pointer;background:var(--bg);transition:all 0.2s"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>JPEG</button></div>
         </div>
         <div class="hint">Frequency of faults by category and type across filtered records</div>
-        <div style="height:80mm;position:relative;width:100%"><canvas id="acm-category-chart"></canvas></div>
+        <div style="height:230px;position:relative;width:100%"><canvas id="acm-category-chart"></canvas></div>
       </div>
       <div class="panel">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
           <h3 style="margin:0">Urgency Distribution</h3>
           <div style="display:flex;gap:6px"><button class="export-chart-btn" id="lbl-urg-btn" title="Toggle Data Labels" style="display:inline-flex;align-items:center;padding:4px 8px;border-radius:4px;border:1px solid var(--line);font-size:.65rem;font-weight:700;color:var(--text-sec);cursor:pointer;background:var(--bg);transition:all 0.2s">Label</button><button class="export-chart-btn" id="save-urg-btn" title="Save Section as JPEG" style="display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:4px;border:1px solid var(--line);font-size:.65rem;font-weight:700;color:var(--text-sec);cursor:pointer;background:var(--bg);transition:all 0.2s"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>JPEG</button></div>
         </div>
-        <div class="hint">Distribution of filtered records by urgency level</div>
-        <div style="height:80mm;position:relative;width:100%"><canvas id="acm-urgency-chart"></canvas></div>
+        <div class="hint">Distribution of filtered records by urgency level and maintenance type</div>
+        <div class="dual-donut-wrap">
+          <div class="dual-donut-col">
+            <div class="dual-donut-sub">Urgency Level</div>
+            <div class="dual-donut-stage"><canvas id="acm-urgency-chart"></canvas></div>
+          </div>
+          <div class="dual-donut-sep"></div>
+          <div class="dual-donut-col">
+            <div class="dual-donut-sub">Maintenance Type</div>
+            <div class="dual-donut-stage"><canvas id="acm-maint-chart"></canvas></div>
+          </div>
+        </div>
       </div>
     </div>
     
@@ -2274,15 +2290,10 @@
           </div>
         </div>
         <div id="parts-panel-hint" class="hint">Frequency of replaced/affected parts (Top 15)</div>
-        <div style="height:80mm;position:relative;width:100%"><canvas id="acm-parts-chart"></canvas></div>
+        <div style="height:230px;position:relative;width:100%"><canvas id="acm-parts-chart"></canvas></div>
       </div>
-      <div class="panel">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-          <h3 style="margin:0">Maintenance Type</h3>
-          <div style="display:flex;gap:6px"><button class="export-chart-btn" id="lbl-maint-btn" title="Toggle Data Labels" style="display:inline-flex;align-items:center;padding:4px 8px;border-radius:4px;border:1px solid var(--line);font-size:.65rem;font-weight:700;color:var(--text-sec);cursor:pointer;background:var(--bg);transition:all 0.2s">Label</button><button class="export-chart-btn" id="save-maint-btn" title="Save Section as JPEG" style="display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:4px;border:1px solid var(--line);font-size:.65rem;font-weight:700;color:var(--text-sec);cursor:pointer;background:var(--bg);transition:all 0.2s"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>JPEG</button></div>
-        </div>
-        <div class="hint">Breakdown of maintenance activities</div>
-        <div style="height:80mm;position:relative;width:100%"><canvas id="acm-maint-chart"></canvas></div>
+      <div class="panel" id="acm-future-panel">
+        <div style="height:287px"></div>
       </div>
     </div>
     
@@ -2392,7 +2403,6 @@
     bindJPEGExport('save-urg-btn', 'Urgency_Distribution.jpg');
     bindJPEGExport('full-view-export-btn', 'ACM_Timeline_FullView.jpg', 'full-view-modal-content');
     bindJPEGExport('save-parts-btn', 'Parts_Overview.jpg');
-    bindJPEGExport('save-maint-btn', 'Maintenance_Type.jpg');
 
     // Populate KPIs and ACM List immediately even before Chart.js finishes loading
     updateDashboardUI();
@@ -2602,23 +2612,26 @@
         beforeDraw: c => {
           if(c.config.type!=='doughnut') return;
           const w = c.width, h = c.height, ctx = c.ctx;
-          ctx.restore();
+          ctx.save();
           
           const meta = c.getDatasetMeta(0);
           const centerX = meta.data.length ? meta.data[0].x : w/2;
           const centerY = meta.data.length ? meta.data[0].y : h/2;
+          const numPx = Math.max(14, Math.round(h / 11));
+          const subPx = Math.max(9, Math.round(h / 22));
 
-          ctx.font = "bold " + (h/114).toFixed(2) + "em sans-serif";
+          ctx.font = `800 ${numPx}px sans-serif`;
           ctx.textBaseline = "middle";
           ctx.textAlign = "center";
           ctx.fillStyle = "#1f2937";
           
           const tot = c.data.datasets[0].data.reduce((a,b)=>a+b,0);
-          ctx.fillText(tot.toString(), centerX, centerY - 6);
+          ctx.fillText(tot.toString(), centerX, centerY - Math.round(subPx * 0.65));
           
-          ctx.font = "normal " + ((h/114).toFixed(2)*0.35) + "em sans-serif";
-          ctx.fillText("Total Memo", centerX, centerY + 12);
-          ctx.save();
+          ctx.font = `600 ${subPx}px sans-serif`;
+          ctx.fillStyle = "#6b7280";
+          ctx.fillText("Total Memo", centerX, centerY + Math.round(numPx * 0.65));
+          ctx.restore();
         }
       };
 
@@ -2629,26 +2642,39 @@
           const showValues = c.config.options.plugins.sliceLabels?.display;
           const ctx=c.ctx, ds=c.data.datasets[0], tot=ds.data.reduce((a,b)=>a+b,0); 
           if(!tot) return; 
+          const lblPx = Math.max(10, Math.round(c.height / 18));
           c.getDatasetMeta(0).data.forEach((sec,i) => { 
             if(!ds.data[i]) return; 
             const pos=sec.tooltipPosition(); 
+            ctx.save();
             ctx.fillStyle='#1f2937'; 
-            ctx.font='bold 13px sans-serif'; 
+            ctx.font=`700 ${lblPx}px sans-serif`; 
             ctx.textAlign='center'; 
             ctx.textBaseline='middle'; 
-            ctx.shadowColor='rgba(255,255,255,0.85)'; 
+            ctx.shadowColor='rgba(255,255,255,0.92)'; 
             ctx.shadowBlur=4; 
             const pct = Math.round((ds.data[i]/tot)*100) + '%';
             ctx.fillText(showValues ? `${ds.data[i]} (${pct})` : pct, pos.x, pos.y); 
-            ctx.shadowBlur=0; 
+            ctx.restore();
           }); 
         } 
+      };
+
+      const sharedDoughnutTooltip = {
+        backgroundColor:'rgba(17, 24, 39, 0.95)',
+        titleFont:{size:12, weight:'bold'},
+        bodyFont:{size:11},
+        padding:9,
+        cornerRadius:8,
+        callbacks:{
+          label: c => ` ${c.label||''}: ${c.raw||0} memo${c.raw!==1?'s':''} (${Math.round(((c.raw||0)/(c.chart._metasets[c.datasetIndex].total||1))*100)}%)`
+        }
       };
 
       const urgCtx = document.getElementById('acm-urgency-chart');
       if (urgCtx) {
         if(urgencyChart) urgencyChart.destroy();
-        urgencyChart = new Chart(urgCtx, { type: 'doughnut', plugins: [customBgPlugin, centerTextPlugin, sliceLabelsPlugin], data: { labels:['Very Critical', 'Within 24hrs', 'Within 1 week', 'Within 2 months'], datasets:[{data:[0,0,0,0], backgroundColor:['rgba(220, 38, 38, 0.45)', 'rgba(217, 119, 6, 0.45)', 'rgba(234, 179, 8, 0.45)', 'rgba(37, 99, 235, 0.45)'], borderColor:['rgba(220, 38, 38, 1)', 'rgba(217, 119, 6, 1)', 'rgba(234, 179, 8, 1)', 'rgba(37, 99, 235, 1)'], borderWidth:1, hoverOffset:4}] }, options: { responsive:true, maintainAspectRatio:false, cutout:'45%', plugins:{ sliceLabels:{display:false}, legend:{position:'right', labels:{usePointStyle:true, pointStyle:'circle', boxWidth:8, font:{size:11}}}, tooltip:{ backgroundColor:'rgba(17, 24, 39, 0.95)', titleFont:{size:13, weight:'bold'}, bodyFont:{size:12}, padding:10, cornerRadius:8, callbacks:{ label: c => ` ${c.label||''}: ${c.raw||0} memo${c.raw!==1?'s':''} (${Math.round(((c.raw||0)/(c.chart._metasets[c.datasetIndex].total||1))*100)}%)` } } } } });
+        urgencyChart = new Chart(urgCtx, { type: 'doughnut', plugins: [customBgPlugin, centerTextPlugin, sliceLabelsPlugin], data: { labels:['Very Critical', 'Within 24hrs', 'Within 1 week', 'Within 2 months'], datasets:[{data:[0,0,0,0], backgroundColor:['rgba(220, 38, 38, 0.45)', 'rgba(217, 119, 6, 0.45)', 'rgba(234, 179, 8, 0.45)', 'rgba(37, 99, 235, 0.45)'], borderColor:['rgba(220, 38, 38, 1)', 'rgba(217, 119, 6, 1)', 'rgba(234, 179, 8, 1)', 'rgba(37, 99, 235, 1)'], borderWidth:1, hoverOffset:4}] }, options: { responsive:true, maintainAspectRatio:false, cutout:'48%', plugins:{ sliceLabels:{display:false}, legend:{position:'bottom', labels:{usePointStyle:true, pointStyle:'circle', boxWidth:7, padding:6, font:{size:9.5}}}, tooltip: sharedDoughnutTooltip } } });
       }
 
       const partsCtx = document.getElementById('acm-parts-chart');
@@ -2667,28 +2693,32 @@
         maintChart = new Chart(maintCtx, { 
           type: 'doughnut', plugins: [customBgPlugin, centerTextPlugin, sliceLabelsPlugin], 
           data: { labels:['Breakdown', 'Corrective', 'Preventive'], datasets:[{data:[0,0,0], backgroundColor:['rgba(220, 38, 38, 0.45)', 'rgba(217, 119, 6, 0.45)', 'rgba(37, 99, 235, 0.45)'], borderColor:['rgba(220, 38, 38, 1)', 'rgba(217, 119, 6, 1)', 'rgba(37, 99, 235, 1)'], borderWidth:1, hoverOffset:4}] }, 
-          options: { responsive:true, maintainAspectRatio:false, cutout:'45%', plugins:{ legend:{position:'right', labels:{usePointStyle:true, pointStyle:'circle', boxWidth:8, font:{size:11}}} } } 
+          options: { responsive:true, maintainAspectRatio:false, cutout:'48%', plugins:{ sliceLabels:{display:false}, legend:{position:'bottom', labels:{usePointStyle:true, pointStyle:'circle', boxWidth:7, padding:8, font:{size:10}}}, tooltip: sharedDoughnutTooltip } } 
         });
       }
 
-      const bindLbl = (btnId, chartObj, pluginId) => {
+      const bindLbl = (btnId, chartObjs, pluginId) => {
         const btn = document.getElementById(btnId);
-        if(!btn || !chartObj) return;
+        const list = (Array.isArray(chartObjs) ? chartObjs : [chartObjs]).filter(Boolean);
+        if(!btn || !list.length) return;
         btn.addEventListener('click', () => {
-          if (!chartObj.options.plugins[pluginId]) chartObj.options.plugins[pluginId] = { display: false };
-          const isDisp = !chartObj.options.plugins[pluginId].display;
-          chartObj.options.plugins[pluginId].display = isDisp;
+          const primary = list[0];
+          if (!primary.options.plugins[pluginId]) primary.options.plugins[pluginId] = { display: false };
+          const isDisp = !primary.options.plugins[pluginId].display;
+          list.forEach(ch => {
+            if (!ch.options.plugins[pluginId]) ch.options.plugins[pluginId] = { display: false };
+            ch.options.plugins[pluginId].display = isDisp;
+            ch.update();
+          });
           btn.style.backgroundColor = isDisp ? 'var(--line-dark)' : 'var(--bg)';
           btn.style.color = isDisp ? '#ffffff' : 'var(--text-sec)';
           btn.style.borderColor = isDisp ? 'var(--line-dark)' : 'var(--line)';
-          chartObj.update();
         });
       };
       
       bindLbl('lbl-cat-btn', categoryChart, 'valueLabels');
       bindLbl('lbl-parts-btn', partsChart, 'valueLabels');
-      bindLbl('lbl-urg-btn', urgencyChart, 'sliceLabels');
-      bindLbl('lbl-maint-btn', maintChart, 'sliceLabels');
+      bindLbl('lbl-urg-btn', [urgencyChart, maintChart], 'sliceLabels');
 
       const togglePartsConvBtn = document.getElementById('toggle-parts-conv-btn');
       if (togglePartsConvBtn) {
