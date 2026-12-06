@@ -63,6 +63,22 @@
   #acm-root .dd-menu.dd-up{top:auto;bottom:100%;margin-top:0;margin-bottom:4px}
   #acm-root .dd-menu.open{display:flex;flex-direction:column;gap:6px}
   #acm-root .dd-search{width:100%;padding:5px 8px;border:1px solid var(--line);border-radius:6px;font-size:.72rem;background:var(--input-bg);color:var(--ink);margin-bottom:2px;position:sticky;top:0;z-index:2}
+  #acm-root .reason-dd .dd-menu{max-height:280px}
+  #acm-root .reason-dd-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 2px;border-radius:6px;flex-wrap:wrap}
+  #acm-root .reason-dd-row:hover{background:var(--input-bg)}
+  #acm-root .reason-chk{flex:0 1 auto;min-width:165px}
+  #acm-root .reason-prefix-inp{display:none;flex:1 1 160px;min-width:140px;padding:4px 8px;border:1px solid #93c5fd;border-radius:6px;background:#eff6ff;color:var(--ink);font-size:.72rem;font-weight:700;text-transform:uppercase}
+  #acm-root .reason-prefix-inp.visible{display:block}
+  #acm-root .reason-prefix-inp::placeholder{text-transform:none;font-weight:400;color:#64748b}
+  #acm-root .selected-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  #acm-root .selected-chips:empty{display:none}
+  #acm-root .selected-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;font-size:.72rem;font-weight:700;text-transform:uppercase}
+  #acm-root .chip-rm{border:none;background:transparent;color:#1d4ed8;font-size:.82rem;font-weight:800;line-height:1;cursor:pointer;padding:0 2px}
+  #acm-root .chip-rm:hover{color:var(--crit)}
+  #acm-root .optional-sec-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  #acm-root .optional-sec-btn{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;border:1px dashed var(--line-dark);background:var(--input-bg);color:var(--text-sec);font-size:.72rem;font-weight:700;cursor:pointer;transition:all .15s}
+  #acm-root .optional-sec-btn:hover{border-color:var(--accent);color:var(--accent);background:#eff6ff}
+  #acm-root .optional-sec-btn.active{border-style:solid;border-color:var(--accent);background:#eff6ff;color:#1d4ed8}
   #acm-root [data-tooltip]{position:relative;cursor:help}
   #acm-root [data-tooltip]:hover::after{content:attr(data-tooltip);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:6px 10px;border-radius:6px;font-size:.75rem;white-space:nowrap;z-index:100;margin-bottom:8px;pointer-events:none;font-weight:500;text-transform:none;box-shadow:0 4px 6px rgba(0,0,0,.1)}
   #acm-root [data-tooltip]:hover::before{content:'';position:absolute;bottom:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#111827;margin-bottom:-2px;pointer-events:none;z-index:100}
@@ -481,6 +497,20 @@
     'CONVEYOR STAND', 'SLIDER BED', 'MAKE UP CHUTE STAND', 'MAKE UP CHUTE', 'JOINT SHAFT',
     'SENSOR', 'A/C SERVO AMPLIFIER', 'V WHEEL BEARING', 'COMPRESSOR', 'FLEXIBLE TUBE', 'CONNECTOR'
   ])).sort();
+
+  const REQUEST_ACTION_OPTIONS = [
+    'TO CHANGE', 'TO INSTALL', 'TO WELD', 'TO REPAIR', 'TO ADJUST',
+    'TO MODIFY', 'TO RECTIFY', 'TO REJOINT', 'TO REMOVE', 'TO TRIM',
+    'TO CLEAN', 'TO ADD', 'TO CHECK', 'TO REHEAT', 'TO TIGHTEN'
+  ].sort();
+
+  const REASON_DETAIL_OPTIONS = [
+    'DAMAGED', 'NOISY', 'CUT/TEAR OFF', 'BELT GUIDE NG', 'BELT JOINT OPENED',
+    'BELT JOINT PEEL OFF', 'LOOSE', 'BELT SURFACE NG', 'BENT', 'PART MISSING',
+    'VIBRATE', 'MULFUNCTION', 'JAMMED', 'FAULTY', 'CRACKED', 'DROPPED',
+    'STUCKED', 'HOT', 'MISALIGNED', 'LEAKING', 'SLOW', 'OUT OF POSITION',
+    'GRINDED', 'TOUCHING', 'WRONG SPEC.', 'WEAR & TEAR', 'SNAPPED'
+  ].sort();
 
   // Close open dropdown menus when clicking outside
   document.addEventListener('click', () => {
@@ -1642,6 +1672,8 @@
       hintEl.textContent = getHistoryHintText(info);
       hintEl.classList.toggle('has-matches', info.matchedCount > 0);
     }
+    const histSec = container.querySelector('#sec-history');
+    if (histSec) histSec.style.display = info.matchedCount > 0 ? '' : 'none';
   }
 
   // =========================================================
@@ -2682,13 +2714,88 @@
     const list = (val && !opts.includes(val)) ? [val, ...opts] : opts;
     return `<label class="f">${lbl}<select data-path="${path}"><option value=""></option>${list.map(o => `<option value="${escAttr(o)}" ${val===o?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
   }
-  function multiSelectField(lbl, path, val, opts, openUp = false) {
+  function multiSelectField(lbl, path, val, opts, openUp = false, placeholder = 'Select technician(s)...', searchPlaceholder = 'Search name...', showChips = false) {
     const selected = String(val || '').split(',').map(s => s.trim()).filter(Boolean);
     const extras = selected.filter(s => !opts.includes(s));
     const list = [...extras, ...opts];
-    const displayText = selected.length ? selected.join(', ') : 'Select technician(s)...';
+    const displayText = selected.length ? selected.join(', ') : placeholder;
     const textStyle = selected.length ? '' : 'color:var(--text-sec);font-weight:400';
-    return `<div class="f-wrap"><span>${lbl}</span><div class="dd-wrapper multi-dd" data-multi-path="${path}"><button type="button" class="dd-btn" title="${escAttr(selected.join(', '))}"><span class="dd-btn-txt" style="${textStyle}">${esc(displayText)}</span></button><div class="dd-menu ${openUp ? 'dd-up' : ''}"><input type="text" class="dd-search" placeholder="Search name..." autocomplete="off"/>${list.map(o => `<label class="chk"><input type="checkbox" value="${escAttr(o)}" ${selected.includes(o)?'checked':''}/> <span>${esc(o)}</span></label>`).join('')}</div></div></div>`;
+    const chipsHtml = showChips
+      ? `<div class="selected-chips" data-multi-chips="${path}">${selected.map(s => `<span class="selected-chip">${escHtml(s)}<button type="button" class="chip-rm" data-rm-val="${escAttr(s)}" title="Remove">×</button></span>`).join('')}</div>`
+      : '';
+    return `<div class="f-wrap"><span>${lbl}</span><div class="dd-wrapper multi-dd" data-multi-path="${path}" data-placeholder="${escAttr(placeholder)}" data-show-chips="${showChips ? '1' : '0'}"><button type="button" class="dd-btn" title="${escAttr(selected.join(', '))}"><span class="dd-btn-txt" style="${textStyle}">${escHtml(displayText)}</span></button><div class="dd-menu ${openUp ? 'dd-up' : ''}"><input type="text" class="dd-search" placeholder="${escAttr(searchPlaceholder)}" autocomplete="off"/>${list.map(o => `<label class="chk"><input type="checkbox" value="${escAttr(o)}" ${selected.includes(o)?'checked':''}/> <span>${escHtml(o)}</span></label>`).join('')}</div></div>${chipsHtml}</div>`;
+  }
+
+  function parseReasonDetail(val) {
+    const selectedMap = {};
+    const legacyItems = [];
+    const raw = String(val || '').trim();
+    if (!raw) return { selectedMap, legacyItems };
+    const sortedByLen = REASON_DETAIL_OPTIONS.slice().sort((a, b) => b.length - a.length);
+    raw.split(',').map(s => s.trim()).filter(Boolean).forEach(seg => {
+      const upperSeg = seg.toUpperCase();
+      let matched = false;
+      for (const opt of sortedByLen) {
+        if (upperSeg === opt) {
+          selectedMap[opt] = '';
+          matched = true;
+          break;
+        }
+        if (upperSeg.endsWith(' ' + opt)) {
+          selectedMap[opt] = upperSeg.slice(0, -(opt.length + 1)).trim();
+          matched = true;
+          break;
+        }
+      }
+      if (!matched) legacyItems.push(upperSeg);
+    });
+    return { selectedMap, legacyItems };
+  }
+
+  function formatReasonDetailEntry(opt, prefix) {
+    const cleanPrefix = String(prefix || '').replace(/,/g, ' ').replace(/\s+/g, ' ').trim().toUpperCase();
+    return cleanPrefix ? `${cleanPrefix} ${opt}` : opt;
+  }
+
+  function reasonDetailField(lbl, val) {
+    const { selectedMap, legacyItems } = parseReasonDetail(val);
+    const entries = [];
+    REASON_DETAIL_OPTIONS.forEach(opt => {
+      if (Object.prototype.hasOwnProperty.call(selectedMap, opt)) {
+        entries.push({ opt, text: formatReasonDetailEntry(opt, selectedMap[opt]), isLegacy: false });
+      }
+    });
+    legacyItems.forEach((txt, idx) => entries.push({ opt: `__legacy_${idx}`, text: txt, isLegacy: true }));
+
+    const joined = entries.map(e => e.text).join(', ');
+    const placeholder = 'Select reason / detail...';
+    const displayText = joined || placeholder;
+    const textStyle = joined ? '' : 'color:var(--text-sec);font-weight:400';
+
+    const rowsHtml = REASON_DETAIL_OPTIONS.map(opt => {
+      const isSel = Object.prototype.hasOwnProperty.call(selectedMap, opt);
+      const pVal = isSel ? selectedMap[opt] : '';
+      return `<div class="reason-dd-row" data-reason-row="${escAttr(opt)}">
+        <label class="chk reason-chk"><input type="checkbox" value="${escAttr(opt)}" ${isSel ? 'checked' : ''}/> <span>${escHtml(opt)}</span></label>
+        <input type="text" class="reason-prefix-inp ${isSel ? 'visible' : ''}" data-prefix-for="${escAttr(opt)}" value="${escAttr(pVal)}" placeholder="Optional prefix (ALL CAPS)..." autocomplete="off"/>
+      </div>`;
+    }).join('');
+
+    const chipsHtml = entries.map(e =>
+      `<span class="selected-chip">${escHtml(e.text)}<button type="button" class="chip-rm" data-rm-reason="${escAttr(e.opt)}" data-is-legacy="${e.isLegacy ? '1' : '0'}" title="Remove">×</button></span>`
+    ).join('');
+
+    return `<div class="f-wrap">
+      <span>${lbl}</span>
+      <div class="dd-wrapper reason-dd" id="reason-detail-dd" data-placeholder="${escAttr(placeholder)}">
+        <button type="button" class="dd-btn" title="${escAttr(joined)}"><span class="dd-btn-txt" style="${textStyle}">${escHtml(displayText)}</span></button>
+        <div class="dd-menu">
+          <input type="text" class="dd-search" placeholder="Search reason / detail..." autocomplete="off"/>
+          ${rowsHtml}
+        </div>
+      </div>
+      <div class="selected-chips" id="reason-detail-chips" data-legacy="${escAttr(JSON.stringify(legacyItems))}">${chipsHtml}</div>
+    </div>`;
   }
   function groupField(lbl, tKey, bVal, vVal) { return `<label class="f">${lbl}<div style="display:flex;gap:6px"><select style="flex:1;min-width:0" data-calc-group="${tKey}" data-part="base"><option value=""></option>${GROUP_OPTIONS.map(o=>`<option value="${o}" ${bVal===o?'selected':''}>${o}</option>`).join('')}</select>${bVal==='Vendor'?`<input type="text" style="flex:1;min-width:0" placeholder="Vendor Name..." data-calc-group="${tKey}" data-part="vendor" value="${escAttr(vVal)}"/>`:''}</div></label>`; }
   function searchableSelectField(lbl, path, val, opts, lid) { return `<label class="f">${lbl}<input type="text" data-path="${path}" value="${escAttr(val)}" list="${lid}" autocomplete="off" placeholder="Type or select..."/><datalist id="${lid}">${opts.map(o=>`<option value="${escAttr(o)}"></option>`).join('')}</datalist></label>`; }
@@ -2698,7 +2805,7 @@
     if (!state.showErrors) return;
     container.querySelectorAll('.err-highlight, .err-sec').forEach(el => el.classList.remove('err-highlight', 'err-sec'));
     ['happeningDate', 'issuedBy', 'reportNo', 'maintenanceType', 'timeOfHappening', 'title', 'conveyorItem', 'lineEquipment', 'equipNo'].forEach(k => { if(!checkReq(r[k])) container.querySelector(`[data-path="${k}"]`)?.classList.add('err-highlight'); });
-    if((r.reasonDetail||'').trim().split(/\s+/).filter(w=>w.length>0).length < 2) container.querySelector('[data-path="reasonDetail"]')?.classList.add('err-highlight');
+    if(!checkReq(r.reasonDetail)) container.querySelector('#reason-detail-dd .dd-btn')?.classList.add('err-highlight');
     let igBase = r.issuedGroup || ''; if(!igBase || (igBase.toUpperCase().startsWith('VENDOR') && igBase.trim().toUpperCase()==='VENDOR')) container.querySelectorAll('[data-calc-group="issuedGroup"]').forEach(el=>el.classList.add('err-highlight'));
     if(!(r.cat1 && Object.keys(CATS).some(k=>r.cat1[k])) || !(r.cat2 && Object.keys(CATS2).some(k=>r.cat2[k]))) container.querySelector('#sec-category')?.classList.add('err-sec');
     if(!r.urgency) container.querySelector('#sec-urgency')?.classList.add('err-sec');
@@ -2725,7 +2832,7 @@
     let agBase = r.actGroup||'', agVendor = ''; if(agBase.toUpperCase().startsWith('VENDOR')){ agBase = 'Vendor'; agVendor = (r.actGroup||'').substring(6).replace(/^:\s*/,'').trim(); }
     const currentLine = r.lineEquipment || '', noOptions = (currentLine && EQUIP_DB[currentLine]) ? Object.keys(EQUIP_DB[currentLine]).sort() : [];
     if(currentLine) { noOptions.push('OTHERS'); noOptions.push('CART'); }
-    container.innerHTML = `<div class="form-shell"><div class="form-toolbar"><div class="rec-select"><span style="font-weight:700">Report No.:</span><select class="recpick" id="acm-recpick">${options}</select><div class="toolbar-status-box" id="acm-toolbar-status"></div></div><div class="btn-row"><button type="button" class="btn btn-ghost" id="acm-new-btn">✚ Add New Memo</button><button type="button" class="btn btn-danger" id="acm-del-btn">Delete ✘</button><button type="button" class="btn btn-success" id="acm-submit-btn">Submit ✔</button><button type="button" class="btn btn-primary" id="acm-view-btn">View Memo ➜</button></div></div><div class="sec"><div class="sec-title">Notification &amp; Work Order</div><div class="grid g5">${field('Notification No.','notificationNo',r.notificationNo)}${field('Work Order No.','workOrderNo',r.workOrderNo)}${selectField('Maintenance Type','maintenanceType',r.maintenanceType,['Breakdown','Corrective','Preventive'])}${field('Report No. (BHS/ACM)','reportNo',r.reportNo,'text','readonly style="background:var(--line);cursor:not-allowed"')}${field('Time of Happening','timeOfHappening',r.timeOfHappening,'time','readonly class="locked-field" tabindex="-1"')}</div><div class="grid g4" style="margin-top:10px">${field('Date','happeningDate',r.happeningDate,'date','readonly class="locked-field" tabindex="-1"')}${selectField('Issued By','issuedBy',r.issuedBy,ISSUED_BY_NAMES)}${groupField('Group','issuedGroup',igBase,igVendor)}${field('Checked (TA/ST)','checkedBy',r.checkedBy)}</div></div><div class="sec"><div class="sec-title">Title &amp; Equipment</div><div class="grid g2">${searchableSelectField('Title', 'title', r.title, TITLE_OPTIONS, 'title-list')}${field('Conveyor/Item','conveyorItem',r.conveyorItem,'text','readonly style="background:var(--line);cursor:not-allowed"')}</div><div class="grid g2" style="margin-top:10px">${searchableSelectField('Line/Equipment','lineEquipment',r.lineEquipment,Object.keys(EQUIP_DB).sort(),'line-list')}${searchableSelectField('No.','equipNo',r.equipNo,noOptions,'no-list')}</div></div>${renderRefImageSectionHtml(r)}<div class="sec" id="sec-category"><div class="sec-title">Category &amp; Type of Error</div><div class="check-row">${Object.entries(CATS).map(([k,l])=>checkbox(l,(r.cat1||{})[k],'cat1.'+k)).join('')}</div><div class="check-row" style="margin-top:8px">${Object.entries(CATS2).map(([k,l])=>checkbox(l,(r.cat2||{})[k],'cat2.'+k)).join('')}</div></div><div class="sec" id="sec-urgency"><div class="sec-title">Degree of Urgency</div><div class="radio-row">${Object.entries(URGENCY).map(([k,l])=>radio('urgency',l,k,r.urgency===k,'urgency')).join('')}</div></div><div class="sec"><div class="sec-title">Reason / Detail</div>${field('Describe the reason and detail of the fault','reasonDetail',r.reasonDetail,'textarea')}</div><div class="sec"><div class="sec-title">Monitoring Status (Progress)</div><div class="table-scroll"><table class="editrows"><thead><tr><th>Insp. Date</th><th>By</th><th>Result</th><th>Insp. Date</th><th>By</th><th>Result</th></tr></thead><tbody>${(r.monitoring||[]).map((m,i)=>`<tr><td><input type="date" data-path="monitoring.${i}.d1" value="${m.d1||''}"/></td><td><input type="text" data-path="monitoring.${i}.b1" value="${escAttr(m.b1)}"/></td><td><input type="text" data-path="monitoring.${i}.r1" value="${escAttr(m.r1)}"/></td><td><input type="date" data-path="monitoring.${i}.d2" value="${m.d2||''}"/></td><td><input type="text" data-path="monitoring.${i}.b2" value="${escAttr(m.b2)}"/></td><td><input type="text" data-path="monitoring.${i}.r2" value="${escAttr(m.r2)}"/></td></tr>`).join('')}</tbody></table></div></div><div class="sec"><div class="sec-title">Spare Part Status</div><div class="hint" style="font-size:.65rem;color:var(--text-sec);margin-bottom:6px">Row 1</div><div class="grid g5">${field('Stock:','spStock',r.spStock)}${field('Stock Qty','spStockQty',r.spStockQty)}${field('Stock: Critical','spStockCritical',r.spStockCritical)}${field('Checked by','spCheckedBy',r.spCheckedBy)}${field('Qty','spQty',r.spQty)}</div><div class="hint" style="font-size:.65rem;color:var(--text-sec);margin:10px 0 6px">Row 2</div><div class="grid g5">${field('Location','spLocation',r.spLocation)}${field('Check by','spCheckBy',r.spCheckBy)}${field('Request date','spRequestDate',r.spRequestDate,'date')}${field('Delivery date','spDeliveryDate',r.spDeliveryDate,'date')}${field('Location (2)','spLocation2',r.spLocation2)}</div></div><div class="sec"><div class="sec-title">Request of Action</div>${field('Request of action','requestOfAction',r.requestOfAction,'textarea')}</div><div class="sec"><div class="sec-title">Action</div><div class="grid g3">${field('Date','actionDate',r.actionDate,'date','readonly class="locked-field" tabindex="-1"')}${multiSelectField('Done By','actDoneBy',r.actDoneBy,TECH_NAMES)}${groupField('Group','actGroup',agBase,agVendor)}</div><div class="grid g2" style="margin-top:10px">${field('Start time','actStartTime',r.actStartTime,'time')}${field('End time','actEndTime',r.actEndTime,'time','readonly class="locked-field" tabindex="-1"')}</div><div style="margin-top:10px"><div class="sec-title" style="font-size:.65rem">Category</div><div class="radio-row">${Object.entries(ACTION_CAT).map(([k,l])=>radio('actionCat',l,k,r.actionCat===k,'actionCat')).join('')}</div></div><div style="margin-top:10px">${field('Detail','actionDetail',r.actionDetail,'textarea')}</div></div><div class="sec" id="sec-history"><div class="sec-header"><div class="sec-title">History (Last 3 Changing Dates)</div><button type="button" class="btn btn-ghost btn-sm" id="acm-history-refresh-btn" title="Re-populate from previous records matching Title, Line/Equipment, and No.">↻ Refresh from Records</button></div><div id="acm-history-hint" class="history-hint ${historySyncInfo.matchedCount > 0 ? 'has-matches' : ''}">${esc(getHistoryHintText(historySyncInfo))}</div><div class="table-scroll compact-scroll"><table class="editrows"><thead><tr><th>#</th><th style="width:155px">Date</th><th>Remark</th></tr></thead><tbody>${(r.history||[]).map((h,i)=>`<tr><td style="width:30px">${i+1})</td><td><input type="date" data-path="history.${i}.date" value="${escAttr(h.date)}"/></td><td><input type="text" data-path="history.${i}.remark" value="${escAttr(h.remark)}" placeholder="Auto-filled from previous matching memos or enter manually..."/></td></tr>`).join('')}</tbody></table></div></div><div class="sec"><div class="sec-title">Result</div><div class="radio-row">${Object.entries(RESULT_CAT).map(([k,l])=>radio('resultCat',l,k,r.resultCat===k,'resultCat')).join('')}</div><div class="grid g4" style="margin-top:10px">${field('Speed (m/min)','paramSpeed',r.paramSpeed)}${field('Temp (°C)','paramTemp',r.paramTemp)}${field('Current (A)','paramCurrent',r.paramCurrent)}${field('Voltage (V)','paramVoltage',r.paramVoltage)}</div><div style="margin-top:10px">${field('Detail / Status','resultDetail',r.resultDetail,'textarea')}</div></div><div class="sec"><div class="sec-title">Parts Records</div><div class="table-scroll"><table class="editrows"><thead><tr><th>No.</th><th>Item/Equipment name</th><th>Specification</th><th>Part</th><th>Qty</th><th>Dismantle part status</th><th>SAP No / Others</th></tr></thead><tbody>${(r.parts||[]).map((p,i)=>`<tr><td style="width:30px">${i+1}</td><td><input type="text" data-path="parts.${i}.item" value="${escAttr(p.item)}"/></td><td><input type="text" data-path="parts.${i}.spec" value="${escAttr(p.spec)}"/></td><td><input type="text" data-path="parts.${i}.part" value="${escAttr(p.part)}"/></td><td><input type="text" data-path="parts.${i}.qty" value="${escAttr(p.qty)}"/></td><td><input type="text" data-path="parts.${i}.dismantle" value="${escAttr(p.dismantle)}"/></td><td><input type="text" data-path="parts.${i}.sap" value="${escAttr(p.sap)}"/></td></tr>`).join('')}</tbody></table></div></div><div class="sec"><div class="sec-title">Completion Checklist</div><div class="check-row">${checkbox('Create Notification',(r.flags||{}).createNotification,'flags.createNotification')}${checkbox('Create Work Order',(r.flags||{}).createWorkOrder,'flags.createWorkOrder')}${checkbox('Release Work Order',(r.flags||{}).releaseWorkOrder,'flags.releaseWorkOrder')}${checkbox('GMPS',(r.flags||{}).gmps,'flags.gmps')}</div><div class="check-row" style="margin-top:8px">${checkbox('Time Confirmation',(r.flags||{}).timeConfirmation,'flags.timeConfirmation')}${checkbox('TECO',(r.flags||{}).teco,'flags.teco')}${checkbox('Business Completion',(r.flags||{}).businessCompletion,'flags.businessCompletion')}</div></div><div class="sec"><div class="sec-title">Sign-off</div><div class="grid g3">${multiSelectField('Done By (TECH)','doneByName',r.doneByName,TECH_NAMES,true)}${selectField('Check By (TO)','checkByName',r.checkByName,TO_NAMES)}${selectField('Confirmed By (TE/E/SE)','confirmedByName',r.confirmedByName,CONF_NAMES)}</div></div><div class="form-toolbar" style="justify-content:flex-end;margin-top:14px;margin-bottom:0"><div class="btn-row"><button type="button" class="btn btn-success" id="acm-submit-btn-bottom">Submit ✔</button><button type="button" class="btn btn-primary" id="acm-view-btn-bottom">View Memo ➜</button></div></div></div>`;
+    container.innerHTML = `<div class="form-shell"><div class="form-toolbar"><div class="rec-select"><span style="font-weight:700">Report No.:</span><select class="recpick" id="acm-recpick">${options}</select><div class="toolbar-status-box" id="acm-toolbar-status"></div></div><div class="btn-row"><button type="button" class="btn btn-ghost" id="acm-new-btn">✚ Add New Memo</button><button type="button" class="btn btn-danger" id="acm-del-btn">Delete ✘</button><button type="button" class="btn btn-success" id="acm-submit-btn">Submit ✔</button><button type="button" class="btn btn-primary" id="acm-view-btn">View Memo ➜</button></div></div><div class="sec"><div class="sec-title">Notification &amp; Work Order</div><div class="grid g5">${field('Notification No.','notificationNo',r.notificationNo)}${field('Work Order No.','workOrderNo',r.workOrderNo)}${selectField('Maintenance Type','maintenanceType',r.maintenanceType,['Breakdown','Corrective','Preventive'])}${field('Report No. (BHS/ACM)','reportNo',r.reportNo,'text','readonly style="background:var(--line);cursor:not-allowed"')}${field('Time of Happening','timeOfHappening',r.timeOfHappening,'time','readonly class="locked-field" tabindex="-1"')}</div><div class="grid g4" style="margin-top:10px">${field('Date','happeningDate',r.happeningDate,'date','readonly class="locked-field" tabindex="-1"')}${selectField('Issued By','issuedBy',r.issuedBy,ISSUED_BY_NAMES)}${groupField('Group','issuedGroup',igBase,igVendor)}${field('Checked (TA/ST)','checkedBy',r.checkedBy)}</div></div><div class="sec"><div class="sec-title">Title &amp; Equipment</div><div class="grid g2">${searchableSelectField('Title', 'title', r.title, TITLE_OPTIONS, 'title-list')}${field('Conveyor/Item','conveyorItem',r.conveyorItem,'text','readonly style="background:var(--line);cursor:not-allowed"')}</div><div class="grid g2" style="margin-top:10px">${searchableSelectField('Line/Equipment','lineEquipment',r.lineEquipment,Object.keys(EQUIP_DB).sort(),'line-list')}${searchableSelectField('No.','equipNo',r.equipNo,noOptions,'no-list')}</div></div>${renderRefImageSectionHtml(r)}<div class="sec" id="sec-category"><div class="sec-title">Category &amp; Type of Error</div><div class="check-row">${Object.entries(CATS).map(([k,l])=>checkbox(l,(r.cat1||{})[k],'cat1.'+k)).join('')}</div><div class="check-row" style="margin-top:8px">${Object.entries(CATS2).map(([k,l])=>checkbox(l,(r.cat2||{})[k],'cat2.'+k)).join('')}</div></div><div class="sec" id="sec-urgency"><div class="sec-title">Degree of Urgency</div><div class="radio-row">${Object.entries(URGENCY).map(([k,l])=>radio('urgency',l,k,r.urgency===k,'urgency')).join('')}</div></div><div class="sec" id="sec-reason-detail"><div class="sec-title">Reason / Detail</div>${reasonDetailField('Select reason / detail (optional prefix appears in front in ALL CAPS)', r.reasonDetail)}</div><div class="optional-sec-bar"><button type="button" class="optional-sec-btn" data-toggle-sec="sec-monitoring" data-label="Monitoring Status (Progress)">▸ Show Monitoring Status (Progress)</button><button type="button" class="optional-sec-btn" data-toggle-sec="sec-spare-part" data-label="Spare Part Status">▸ Show Spare Part Status</button></div><div class="sec" id="sec-monitoring" style="display:none"><div class="sec-title">Monitoring Status (Progress)</div><div class="table-scroll"><table class="editrows"><thead><tr><th>Insp. Date</th><th>By</th><th>Result</th><th>Insp. Date</th><th>By</th><th>Result</th></tr></thead><tbody>${(r.monitoring||[]).map((m,i)=>`<tr><td><input type="date" data-path="monitoring.${i}.d1" value="${m.d1||''}"/></td><td><input type="text" data-path="monitoring.${i}.b1" value="${escAttr(m.b1)}"/></td><td><input type="text" data-path="monitoring.${i}.r1" value="${escAttr(m.r1)}"/></td><td><input type="date" data-path="monitoring.${i}.d2" value="${m.d2||''}"/></td><td><input type="text" data-path="monitoring.${i}.b2" value="${escAttr(m.b2)}"/></td><td><input type="text" data-path="monitoring.${i}.r2" value="${escAttr(m.r2)}"/></td></tr>`).join('')}</tbody></table></div></div><div class="sec" id="sec-spare-part" style="display:none"><div class="sec-title">Spare Part Status</div><div class="hint" style="font-size:.65rem;color:var(--text-sec);margin-bottom:6px">Row 1</div><div class="grid g5">${field('Stock:','spStock',r.spStock)}${field('Stock Qty','spStockQty',r.spStockQty)}${field('Stock: Critical','spStockCritical',r.spStockCritical)}${field('Checked by','spCheckedBy',r.spCheckedBy)}${field('Qty','spQty',r.spQty)}</div><div class="hint" style="font-size:.65rem;color:var(--text-sec);margin:10px 0 6px">Row 2</div><div class="grid g5">${field('Location','spLocation',r.spLocation)}${field('Check by','spCheckBy',r.spCheckBy)}${field('Request date','spRequestDate',r.spRequestDate,'date')}${field('Delivery date','spDeliveryDate',r.spDeliveryDate,'date')}${field('Location (2)','spLocation2',r.spLocation2)}</div></div><div class="sec" id="sec-request-action"><div class="sec-title">Request of Action</div>${multiSelectField('Request of action','requestOfAction',r.requestOfAction,REQUEST_ACTION_OPTIONS,false,'Select request of action...','Search action...',true)}</div><div class="sec"><div class="sec-title">Action</div><div class="grid g3">${field('Date','actionDate',r.actionDate,'date','readonly class="locked-field" tabindex="-1"')}${multiSelectField('Done By','actDoneBy',r.actDoneBy,TECH_NAMES)}${groupField('Group','actGroup',agBase,agVendor)}</div><div class="grid g2" style="margin-top:10px">${field('Start time','actStartTime',r.actStartTime,'time')}${field('End time','actEndTime',r.actEndTime,'time','readonly class="locked-field" tabindex="-1"')}</div><div style="margin-top:10px"><div class="sec-title" style="font-size:.65rem">Category</div><div class="radio-row">${Object.entries(ACTION_CAT).map(([k,l])=>radio('actionCat',l,k,r.actionCat===k,'actionCat')).join('')}</div></div><div style="margin-top:10px">${field('Detail','actionDetail',r.actionDetail,'textarea')}</div></div><div class="sec" id="sec-history" style="${historySyncInfo.matchedCount > 0 ? '' : 'display:none'}"><div class="sec-header"><div class="sec-title">History (Last 3 Changing Dates)</div><button type="button" class="btn btn-ghost btn-sm" id="acm-history-refresh-btn" title="Re-populate from previous records matching Title, Line/Equipment, and No.">↻ Refresh from Records</button></div><div id="acm-history-hint" class="history-hint ${historySyncInfo.matchedCount > 0 ? 'has-matches' : ''}">${esc(getHistoryHintText(historySyncInfo))}</div><div class="table-scroll compact-scroll"><table class="editrows"><thead><tr><th>#</th><th style="width:155px">Date</th><th>Remark</th></tr></thead><tbody>${(r.history||[]).map((h,i)=>`<tr><td style="width:30px">${i+1})</td><td><input type="date" data-path="history.${i}.date" value="${escAttr(h.date)}"/></td><td><input type="text" data-path="history.${i}.remark" value="${escAttr(h.remark)}" placeholder="Auto-filled from previous matching memos or enter manually..."/></td></tr>`).join('')}</tbody></table></div></div><div class="sec"><div class="sec-title">Result</div><div class="radio-row">${Object.entries(RESULT_CAT).map(([k,l])=>radio('resultCat',l,k,r.resultCat===k,'resultCat')).join('')}</div><div class="grid g4" style="margin-top:10px">${field('Speed (m/min)','paramSpeed',r.paramSpeed)}${field('Temp (°C)','paramTemp',r.paramTemp)}${field('Current (A)','paramCurrent',r.paramCurrent)}${field('Voltage (V)','paramVoltage',r.paramVoltage)}</div><div style="margin-top:10px">${field('Detail / Status','resultDetail',r.resultDetail,'textarea')}</div></div><div class="sec"><div class="sec-title">Parts Records</div><div class="table-scroll"><table class="editrows"><thead><tr><th>No.</th><th>Item/Equipment name</th><th>Specification</th><th>Part</th><th>Qty</th><th>Dismantle part status</th><th>SAP No / Others</th></tr></thead><tbody>${(r.parts||[]).map((p,i)=>`<tr><td style="width:30px">${i+1}</td><td><input type="text" data-path="parts.${i}.item" value="${escAttr(p.item)}"/></td><td><input type="text" data-path="parts.${i}.spec" value="${escAttr(p.spec)}"/></td><td><input type="text" data-path="parts.${i}.part" value="${escAttr(p.part)}"/></td><td><input type="text" data-path="parts.${i}.qty" value="${escAttr(p.qty)}"/></td><td><input type="text" data-path="parts.${i}.dismantle" value="${escAttr(p.dismantle)}"/></td><td><input type="text" data-path="parts.${i}.sap" value="${escAttr(p.sap)}"/></td></tr>`).join('')}</tbody></table></div></div><div class="sec"><div class="sec-title">Completion Checklist</div><div class="check-row">${checkbox('Create Notification',(r.flags||{}).createNotification,'flags.createNotification')}${checkbox('Create Work Order',(r.flags||{}).createWorkOrder,'flags.createWorkOrder')}${checkbox('Release Work Order',(r.flags||{}).releaseWorkOrder,'flags.releaseWorkOrder')}${checkbox('GMPS',(r.flags||{}).gmps,'flags.gmps')}</div><div class="check-row" style="margin-top:8px">${checkbox('Time Confirmation',(r.flags||{}).timeConfirmation,'flags.timeConfirmation')}${checkbox('TECO',(r.flags||{}).teco,'flags.teco')}${checkbox('Business Completion',(r.flags||{}).businessCompletion,'flags.businessCompletion')}</div></div><div class="sec"><div class="sec-title">Sign-off</div><div class="grid g3">${multiSelectField('Done By (TECH)','doneByName',r.doneByName,TECH_NAMES,true)}${selectField('Check By (TO)','checkByName',r.checkByName,TO_NAMES)}${selectField('Confirmed By (TE/E/SE)','confirmedByName',r.confirmedByName,CONF_NAMES)}</div></div><div class="form-toolbar" style="justify-content:flex-end;margin-top:14px;margin-bottom:0"><div class="btn-row"><button type="button" class="btn btn-success" id="acm-submit-btn-bottom">Submit ✔</button><button type="button" class="btn btn-primary" id="acm-view-btn-bottom">View Memo ➜</button></div></div></div>`;
 
     bindRefImageSection(container, r);
     refreshToolbarStatus(container, r);
@@ -2775,7 +2882,7 @@
       if(!checkReq(r.title) || !checkReq(r.conveyorItem) || !checkReq(r.lineEquipment) || !checkReq(r.equipNo)) errs.push("[Title & Equipment] All details are required");
       if(!(r.cat1 && Object.keys(CATS).some(k=>r.cat1[k])) || !(r.cat2 && Object.keys(CATS2).some(k=>r.cat2[k]))) errs.push("[Category & Type of Error] Select at least one category and one type");
       if(!r.urgency) errs.push("[Degree of Urgency] Please select one");
-      if((r.reasonDetail||'').trim().split(/\s+/).filter(w=>w.length>0).length < 2) errs.push("[Reason / Detail] Please write at least 2 words");
+      if(!checkReq(r.reasonDetail)) errs.push("[Reason / Detail] Please select at least one item");
       updateHighlights(container, r);
 
       if(errs.length) {
@@ -2827,18 +2934,51 @@
     container.querySelector('#acm-submit-btn').addEventListener('click', handleSubmit);
     container.querySelector('#acm-submit-btn-bottom').addEventListener('click', handleSubmit);
 
-    // Multi-select Technician dropdowns (Action -> Done By & Sign-off -> Done By (TECH))
+    // Toggle buttons for hidden-by-default sections (Monitoring Status & Spare Part Status)
+    container.querySelectorAll('[data-toggle-sec]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = container.querySelector('#' + btn.getAttribute('data-toggle-sec'));
+        const lbl = btn.getAttribute('data-label') || '';
+        if (!target) return;
+        const isHidden = target.style.display === 'none';
+        target.style.display = isHidden ? '' : 'none';
+        btn.classList.toggle('active', isHidden);
+        btn.textContent = (isHidden ? '▾ Hide ' : '▸ Show ') + lbl;
+      });
+    });
+
+    // Multi-select dropdowns (Request of Action, Action -> Done By & Sign-off -> Done By (TECH))
     container.querySelectorAll('.multi-dd').forEach(wrapper => {
       const path = wrapper.getAttribute('data-multi-path');
+      const placeholder = wrapper.getAttribute('data-placeholder') || 'Select technician(s)...';
+      const showChips = wrapper.getAttribute('data-show-chips') === '1';
       const btn = wrapper.querySelector('.dd-btn');
       const txtEl = wrapper.querySelector('.dd-btn-txt');
       const menu = wrapper.querySelector('.dd-menu');
       const searchEl = wrapper.querySelector('.dd-search');
-      const checkboxes = wrapper.querySelectorAll('input[type="checkbox"]');
+      const checkboxes = Array.from(wrapper.querySelectorAll('input[type="checkbox"]'));
+      const chipsWrap = showChips ? container.querySelector(`[data-multi-chips="${path}"]`) : null;
+
+      const syncMulti = () => {
+        const vals = checkboxes.filter(i => i.checked).map(i => i.value);
+        const joined = vals.join(', ');
+        txtEl.textContent = vals.length ? joined : placeholder;
+        txtEl.style.color = vals.length ? '' : 'var(--text-sec)';
+        txtEl.style.fontWeight = vals.length ? '' : '400';
+        btn.title = joined;
+        if (chipsWrap) {
+          chipsWrap.innerHTML = vals.map(s => `<span class="selected-chip">${escHtml(s)}<button type="button" class="chip-rm" data-rm-val="${escAttr(s)}" title="Remove">×</button></span>`).join('');
+        }
+        state.isDirty = true;
+        setByPath(r, path, joined);
+        saveRecords();
+        refreshToolbarStatus(container, r);
+        updateHighlights(container, r);
+      };
 
       btn.addEventListener('click', e => {
         e.stopPropagation();
-        document.querySelectorAll('#acm-root .dd-menu').forEach(m => { if(m !== menu) m.classList.remove('open'); });
+        document.querySelectorAll('#acm-root .dd-menu').forEach(m => { if (m !== menu) m.classList.remove('open'); });
         const willOpen = !menu.classList.contains('open');
         menu.classList.toggle('open');
         if (willOpen && searchEl) {
@@ -2859,20 +2999,133 @@
         });
       }
 
-      checkboxes.forEach(cb => cb.addEventListener('change', () => {
-        const vals = Array.from(checkboxes).filter(i => i.checked).map(i => i.value);
-        const joined = vals.join(', ');
-        txtEl.textContent = vals.length ? joined : 'Select technician(s)...';
-        txtEl.style.color = vals.length ? '' : 'var(--text-sec)';
-        txtEl.style.fontWeight = vals.length ? '' : '400';
+      checkboxes.forEach(cb => cb.addEventListener('change', syncMulti));
+
+      if (chipsWrap) {
+        chipsWrap.addEventListener('click', e => {
+          const rmBtn = e.target.closest('.chip-rm');
+          if (!rmBtn) return;
+          const valToRemove = rmBtn.getAttribute('data-rm-val');
+          const matchCb = checkboxes.find(cb => cb.value === valToRemove);
+          if (matchCb) {
+            matchCb.checked = false;
+            syncMulti();
+          }
+        });
+      }
+    });
+
+    // Reason / Detail multi-select dropdown with inline optional uppercase prefix input
+    const reasonWrap = container.querySelector('#reason-detail-dd');
+    if (reasonWrap) {
+      const placeholder = reasonWrap.getAttribute('data-placeholder') || 'Select reason / detail...';
+      const btn = reasonWrap.querySelector('.dd-btn');
+      const txtEl = reasonWrap.querySelector('.dd-btn-txt');
+      const menu = reasonWrap.querySelector('.dd-menu');
+      const searchEl = reasonWrap.querySelector('.dd-search');
+      const rows = Array.from(reasonWrap.querySelectorAll('.reason-dd-row'));
+      const chipsWrap = container.querySelector('#reason-detail-chips');
+      let legacyItems = [];
+      try { legacyItems = JSON.parse(chipsWrap?.getAttribute('data-legacy') || '[]'); } catch (_) { legacyItems = []; }
+
+      const syncReasonDetail = () => {
+        const entries = [];
+        rows.forEach(row => {
+          const cb = row.querySelector('input[type="checkbox"]');
+          const inp = row.querySelector('.reason-prefix-inp');
+          if (cb && cb.checked) {
+            entries.push({ opt: cb.value, text: formatReasonDetailEntry(cb.value, inp ? inp.value : ''), isLegacy: false });
+          }
+        });
+        legacyItems.forEach((txt, idx) => entries.push({ opt: `__legacy_${idx}`, text: String(txt).toUpperCase(), isLegacy: true }));
+
+        const joined = entries.map(e => e.text).join(', ');
+        txtEl.textContent = joined || placeholder;
+        txtEl.style.color = joined ? '' : 'var(--text-sec)';
+        txtEl.style.fontWeight = joined ? '' : '400';
         btn.title = joined;
+
+        if (chipsWrap) {
+          chipsWrap.setAttribute('data-legacy', JSON.stringify(legacyItems));
+          chipsWrap.innerHTML = entries.map(e =>
+            `<span class="selected-chip">${escHtml(e.text)}<button type="button" class="chip-rm" data-rm-reason="${escAttr(e.opt)}" data-is-legacy="${e.isLegacy ? '1' : '0'}" title="Remove">×</button></span>`
+          ).join('');
+        }
+
         state.isDirty = true;
-        setByPath(r, path, joined);
+        r.reasonDetail = joined;
         saveRecords();
         refreshToolbarStatus(container, r);
         updateHighlights(container, r);
-      }));
-    });
+      };
+
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        document.querySelectorAll('#acm-root .dd-menu').forEach(m => { if (m !== menu) m.classList.remove('open'); });
+        const willOpen = !menu.classList.contains('open');
+        menu.classList.toggle('open');
+        if (willOpen && searchEl) {
+          searchEl.value = '';
+          rows.forEach(row => row.style.display = 'flex');
+          setTimeout(() => searchEl.focus(), 20);
+        }
+      });
+
+      menu.addEventListener('click', e => e.stopPropagation());
+
+      if (searchEl) {
+        searchEl.addEventListener('input', () => {
+          const q = searchEl.value.trim().toLowerCase();
+          rows.forEach(row => {
+            const optVal = (row.getAttribute('data-reason-row') || '').toLowerCase();
+            row.style.display = optVal.includes(q) ? 'flex' : 'none';
+          });
+        });
+      }
+
+      rows.forEach(row => {
+        const cb = row.querySelector('input[type="checkbox"]');
+        const inp = row.querySelector('.reason-prefix-inp');
+        if (!cb || !inp) return;
+
+        cb.addEventListener('change', () => {
+          inp.classList.toggle('visible', cb.checked);
+          if (!cb.checked) inp.value = '';
+          syncReasonDetail();
+        });
+
+        inp.addEventListener('input', () => {
+          const start = inp.selectionStart, end = inp.selectionEnd;
+          const upper = inp.value.toUpperCase();
+          if (inp.value !== upper) {
+            inp.value = upper;
+            try { inp.setSelectionRange(start, end); } catch (_) {}
+          }
+          syncReasonDetail();
+        });
+      });
+
+      if (chipsWrap) {
+        chipsWrap.addEventListener('click', e => {
+          const rmBtn = e.target.closest('.chip-rm');
+          if (!rmBtn) return;
+          const targetOpt = rmBtn.getAttribute('data-rm-reason');
+          if (rmBtn.getAttribute('data-is-legacy') === '1') {
+            const idx = parseInt(String(targetOpt).replace('__legacy_', ''), 10);
+            if (!isNaN(idx)) legacyItems.splice(idx, 1);
+          } else {
+            const matchRow = rows.find(row => row.getAttribute('data-reason-row') === targetOpt);
+            if (matchRow) {
+              const cb = matchRow.querySelector('input[type="checkbox"]');
+              const inp = matchRow.querySelector('.reason-prefix-inp');
+              if (cb) cb.checked = false;
+              if (inp) { inp.value = ''; inp.classList.remove('visible'); }
+            }
+          }
+          syncReasonDetail();
+        });
+      }
+    }
 
     container.querySelectorAll('[data-calc-group]').forEach(el => el.addEventListener(el.tagName==='SELECT'?'change':'input', () => {
       state.isDirty = true; const wrp = el.closest('div'), bVal = wrp.querySelector('[data-part="base"]')?.value||'', vVal = wrp.querySelector('[data-part="vendor"]')?.value||'';
@@ -3914,7 +4167,7 @@
 <script>
 (function initAppUpdater() {
   // Bump APP_VERSION to match version.json and CACHE_NAME in sw.js on every release
-  const APP_VERSION = '1.0.1';
+  const APP_VERSION = '1.0.2';
   let waitingWorker = null;
   let swRegistration = null;
   let reloading = false;
