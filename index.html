@@ -81,12 +81,13 @@
   #acm-root .sec-collapse-head{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;user-select:none}
   #acm-root .sec.collapsible-sec:not(.collapsed) .sec-collapse-head{margin-bottom:10px}
   #acm-root .sec-collapse-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
-  #acm-root .sec-collapse-head .sec-title{margin-bottom:0}
-  #acm-root .sec-optional-tag{font-size:.68rem;font-weight:600;color:var(--text-sec)}
+  #acm-root .sec-collapse-head .sec-title{margin-bottom:0;display:inline-flex;align-items:center;line-height:1.4}
+  #acm-root .sec-optional-tag{font-size:.68rem;font-weight:600;color:var(--text-sec);display:inline-flex;align-items:center;line-height:1;transform:translateY(-0.5px)}
   #acm-root .sec.collapsible-sec:not(.collapsed) .sec-optional-tag{display:none}
-  #acm-root .sec-collapse-chev{display:inline-block;font-size:.7rem;color:var(--text-sec);line-height:1;transition:transform .2s ease;flex-shrink:0}
+  #acm-root .sec-collapse-chev{display:inline-flex;align-items:center;font-size:.7rem;color:var(--text-sec);line-height:1;transition:transform .2s ease;flex-shrink:0}
   #acm-root .sec.collapsible-sec:not(.collapsed) .sec-collapse-chev{transform:rotate(180deg)}
   #acm-root .sec.collapsible-sec.collapsed .sec-collapse-body{display:none}
+  #acm-root .sec-collapse-body table.editrows{margin-top:0}
   #acm-root [data-tooltip]{position:relative;cursor:help}
   #acm-root [data-tooltip]:hover::after{content:attr(data-tooltip);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:6px 10px;border-radius:6px;font-size:.75rem;white-space:nowrap;z-index:100;margin-bottom:8px;pointer-events:none;font-weight:500;text-transform:none;box-shadow:0 4px 6px rgba(0,0,0,.1)}
   #acm-root [data-tooltip]:hover::before{content:'';position:absolute;bottom:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#111827;margin-bottom:-2px;pointer-events:none;z-index:100}
@@ -139,6 +140,7 @@
   #acm-root .btn-export-excel svg{width:15px;height:15px}
   #acm-root .sec{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px;transition:all .2s}
   #acm-root .sec>.sec-title,#acm-root .sec-header>.sec-title,#acm-root .sec-collapse-head .sec-title{font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin-bottom:10px}
+  #acm-root .sec-collapse-head .sec-title{margin-bottom:0}
   #acm-root .sec-header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
   #acm-root .sec-header>.sec-title{margin-bottom:0}
   #acm-root .history-hint{font-size:.72rem;color:var(--text-sec);background:var(--input-bg);border:1px solid var(--line);border-radius:7px;padding:6px 10px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
