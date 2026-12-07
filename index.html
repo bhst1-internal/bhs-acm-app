@@ -93,10 +93,10 @@
   #acm-root [data-tooltip]:hover::before{content:'';position:absolute;bottom:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#111827;margin-bottom:-2px;pointer-events:none;z-index:100}
   #acm-root .charts-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
   @media (max-width:980px){#acm-root .charts-grid{grid-template-columns:minmax(0,1fr)}}
-  #acm-root .dual-donut-wrap{display:flex;align-items:stretch;gap:10px;height:230px;width:100%}
-  #acm-root .dual-donut-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
-  #acm-root .dual-donut-sub{font-size:.68rem;font-weight:400;text-transform:uppercase;letter-spacing:.05em;color:var(--text-sec);text-align:center;margin-bottom:2px;flex-shrink:0}
-  #acm-root .dual-donut-stage{flex:1 1 auto;min-height:0;position:relative;width:100%}
+  #acm-root .dual-donut-wrap{display:flex;flex-direction:row;align-items:stretch;gap:10px;height:230px;width:100%}
+  #acm-root .dual-donut-col{flex:1 1 0;min-width:0;overflow:hidden;display:flex;flex-direction:column}
+  #acm-root .dual-donut-sub{font-size:.68rem;font-weight:400;text-transform:uppercase;letter-spacing:.05em;color:var(--text-sec);text-align:center;margin-bottom:2px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #acm-root .dual-donut-stage{flex:1 1 auto;min-height:0;min-width:0;position:relative;width:100%}
   #acm-root .dual-donut-legend{height:36px;flex-shrink:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;padding-top:2px}
   #acm-root .dual-donut-leg-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:nowrap;width:100%}
   #acm-root .dual-donut-leg-item{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;line-height:1.15;color:var(--ink-light);cursor:pointer;user-select:none;white-space:nowrap;transition:opacity .15s}
@@ -104,7 +104,14 @@
   #acm-root .dual-donut-leg-item.is-hidden{text-decoration:line-through;opacity:.45}
   #acm-root .dual-donut-leg-dot{width:7px;height:7px;border-radius:999px;flex-shrink:0;border-width:1px;border-style:solid}
   #acm-root .dual-donut-sep{width:1px;background:var(--line);margin:4px 0;flex-shrink:0}
-  @media (max-width:520px){#acm-root .dual-donut-wrap{flex-direction:column;height:400px}#acm-root .dual-donut-sep{width:100%;height:1px;margin:2px 0}}
+  @media (max-width:520px){
+    #acm-root .dual-donut-wrap{gap:6px;height:230px}
+    #acm-root .dual-donut-sub{font-size:.6rem;letter-spacing:.03em}
+    #acm-root .dual-donut-legend{height:38px;gap:2px}
+    #acm-root .dual-donut-leg-row{gap:5px;flex-wrap:wrap;row-gap:2px}
+    #acm-root .dual-donut-leg-item{font-size:8px;gap:3px}
+    #acm-root .dual-donut-leg-dot{width:6px;height:6px}
+  }
   #acm-root .panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0;overflow:hidden}
   #acm-root .panel h3{margin:0 0 10px;font-size:.875rem;font-weight:800;color:var(--ink)}
   #acm-root .panel .hint{font-size:.75rem;color:var(--line-dark);margin-bottom:8px}
@@ -2694,8 +2701,9 @@
           const meta = c.getDatasetMeta(0);
           const centerX = meta.data.length ? meta.data[0].x : w/2;
           const centerY = meta.data.length ? meta.data[0].y : h/2;
-          const numPx = Math.max(15, Math.round(h / 9.5));
-          const subPx = Math.max(9.5, Math.round(h / 19));
+          const minDim = Math.min(w, h);
+          const numPx = Math.max(13, Math.round(minDim / 9.2));
+          const subPx = Math.max(8, Math.round(minDim / 18.5));
 
           ctx.font = `800 ${numPx}px sans-serif`;
           ctx.textBaseline = "middle";
@@ -2719,7 +2727,8 @@
           const showValues = c.config.options.plugins.sliceLabels?.display;
           const ctx=c.ctx, ds=c.data.datasets[0], tot=ds.data.reduce((a,b,idx)=>a + (c.getDataVisibility(idx) ? b : 0),0); 
           if(!tot) return; 
-          const lblPx = Math.max(10.5, Math.round(c.height / 16.5));
+          const minDim = Math.min(c.width, c.height);
+          const lblPx = Math.max(9, Math.round(minDim / 16.5));
           c.getDatasetMeta(0).data.forEach((sec,i) => { 
             if(!ds.data[i] || !c.getDataVisibility(i)) return; 
             const pos=sec.tooltipPosition(); 
