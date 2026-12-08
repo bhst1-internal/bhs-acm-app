@@ -733,7 +733,8 @@
   }
 
   function renderRefImageSectionHtml(r) {
-    const cleaningVisible = Boolean(r.showCleaningBox || r.cleaningImage);
+    const isNewDraft = Boolean(r.isDraft);
+    const cleaningVisible = !isNewDraft && Boolean(r.showCleaningBox || r.cleaningImage);
     const photoCount = [r.beforeImage, r.afterImage, r.cleaningImage].filter(Boolean).length;
     const beforeLocked = Boolean(!r.isDraft);
     return `<div class="sec" id="sec-ref-images">
@@ -742,12 +743,12 @@
           <div class="sec-title">Reference Image</div>
           ${photoCount > 0 ? `<span class="ref-count-pill has-img">${photoCount} Photo${photoCount === 1 ? '' : 's'} Attached</span>` : ''}
         </div>
-        <button type="button" class="ref-cleaning-toggle-btn ${cleaningVisible ? 'active' : ''}" id="acm-toggle-cleaning-btn">${cleaningVisible ? '✓ Cleaning Photo Box Shown' : '✚ Add Cleaning Photo (Optional)'}</button>
+        ${isNewDraft ? '' : `<button type="button" class="ref-cleaning-toggle-btn ${cleaningVisible ? 'active' : ''}" id="acm-toggle-cleaning-btn">${cleaningVisible ? '✓ Cleaning Photo Box Shown' : '✚ Add Cleaning Photo (Optional)'}</button>`}
       </div>
-      <div class="ref-body-hint">Photos are watermarked automatically. "Before" photo sets Happening Date &amp; Time; "After" photo sets Action Date &amp; Completion/End Time.</div>
+      <div class="ref-body-hint">${isNewDraft ? 'Photos are watermarked automatically. "Before" photo sets Happening Date &amp; Time.' : 'Photos are watermarked automatically. "Before" photo sets Happening Date &amp; Time; "After" photo sets Action Date &amp; Completion/End Time.'}</div>
       <div class="ref-img-grid">
         ${renderRefImageCard('before', 'Before', 'badge-before', r.beforeImage, r.beforeImageDate, r.beforeImageTime, false, beforeLocked)}
-        ${renderRefImageCard('after', 'After', 'badge-after', r.afterImage, r.afterImageDate, r.afterImageTime)}
+        ${isNewDraft ? '' : renderRefImageCard('after', 'After', 'badge-after', r.afterImage, r.afterImageDate, r.afterImageTime)}
         ${cleaningVisible ? renderRefImageCard('cleaning', 'Cleaning', 'badge-cleaning', r.cleaningImage, r.cleaningImageDate, r.cleaningImageTime, !r.cleaningImage) : ''}
       </div>
     </div>`;
