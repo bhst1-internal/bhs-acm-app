@@ -115,8 +115,9 @@
   #acm-root .panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0;overflow:hidden}
   #acm-root .panel h3{margin:0 0 10px;font-size:.875rem;font-weight:800;color:var(--ink)}
   #acm-root .panel .hint{font-size:.75rem;color:var(--line-dark);margin-bottom:8px}
-  #acm-root .export-chart-btn{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:4px;border:1px solid var(--line);font-size:.65rem;font-weight:700;color:var(--text-sec);cursor:pointer;background:var(--bg);transition:all .15s}
+  #acm-root .export-chart-btn{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:6px;border:1px solid var(--line);font-size:.65rem;font-weight:700;color:var(--text-sec);cursor:pointer;background:var(--bg);transition:all .15s}
   #acm-root .export-chart-btn:hover{background:var(--line);color:var(--ink)}
+  #acm-root .export-chart-btn.active{background:#eff6ff;border-color:var(--accent);color:var(--accent);box-shadow:0 1px 2px rgba(37,99,235,.15)}
   #acm-root .comp-gran-group{display:inline-flex;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:2px;gap:2px}
   #acm-root .comp-gran-btn{border:none;background:transparent;padding:3px 8px;border-radius:5px;font-size:.66rem;font-weight:700;color:var(--text-sec);cursor:pointer;transition:all .15s;line-height:1.2}
   #acm-root .comp-gran-btn:hover:not(.active){color:var(--ink)}
@@ -976,6 +977,7 @@
     dashEnd: null,
     userChangedDateFilter: false,
     partsChartMode: 'parts',
+    chartLabels: { cat: false, urg: false, parts: false },
     complianceGranularity: 'monthly',
     isOnline: typeof navigator !== 'undefined' ? navigator.onLine : true,
     isSyncing: false,
@@ -2894,11 +2896,7 @@
       const ppmBadgeHtml = extractLinkedPpmReportNo(r)
         ? `<div>${renderPpmJumpBadgeHtml(r, 'mini', false)}</div>`
         : '';
-      const rowMe5Pulleys = getRecordMe5PulleyDetails(r);
-      const me5DashPillsHtml = rowMe5Pulleys.length > 0
-        ? `<div>${rowMe5Pulleys.map(d => `<span class="me5-dash-pill" title="BHS-ME5 Checksheet Matrix • Pulley No. ${escAttr(d.no)} | Parts No.: ${escAttr(d.partsNo)} | A: ${escAttr(d.dimA)} | B: ${escAttr(d.dimB)} | Shaft Type: ${escAttr(d.shaft)}">🔩 No.${escHtml(d.no)}: ${escHtml(d.partsNo)} (${escHtml(d.dimA)}×${escHtml(d.dimB)}, Shaft ${escHtml(d.shaft)})</span>`).join(' ')}</div>`
-        : '';
-      return `<tr><td><button class="link-btn mono-font" data-act="open" data-id="${r.createdAt}" style="text-decoration:underline;padding:0;text-align:left;font-weight:700">${r.reportNo||'—'}</button>${ppmBadgeHtml}</td><td class="mono-font">${fmtDate(r)}</td><td>${r.title||'<span style="color:var(--line-dark)">Untitled</span>'}${me5DashPillsHtml}</td><td>${r.lineEquipment||'—'}</td><td style="white-space:nowrap">${r.equipNo||'—'}</td><td>${r.conveyorItem||'—'}</td><td>${catList.length?catList.join(', '):'—'}</td><td>${typeList.length?typeList.join(', '):'—'}</td><td>${urg}</td><td class="mono-font">${actDateStr}</td><td>${statusHtml}</td></tr>`;
+      return `<tr><td><button class="link-btn mono-font" data-act="open" data-id="${r.createdAt}" style="text-decoration:underline;padding:0;text-align:left;font-weight:700">${r.reportNo||'—'}</button>${ppmBadgeHtml}</td><td class="mono-font">${fmtDate(r)}</td><td>${r.title||'<span style="color:var(--line-dark)">Untitled</span>'}</td><td>${r.lineEquipment||'—'}</td><td style="white-space:nowrap">${r.equipNo||'—'}</td><td>${r.conveyorItem||'—'}</td><td>${catList.length?catList.join(', '):'—'}</td><td>${typeList.length?typeList.join(', '):'—'}</td><td>${urg}</td><td class="mono-font">${actDateStr}</td><td>${statusHtml}</td></tr>`;
     }).join('');
     
     const tContainer = document.getElementById('dash-table-container');
@@ -3270,7 +3268,7 @@
       <div class="panel">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
           <h3 style="margin:0">Category &amp; Type Overview</h3>
-          <div style="display:flex;gap:6px"><button class="export-chart-btn" id="lbl-cat-btn" title="Toggle Data Labels" style="display:inline-flex;align-items:center;padding:4px 8px;border-radius:4px;border:1px solid var(--line);font-size:.65rem;font-weight:700;color:var(--text-sec);cursor:pointer;background:var(--bg);transition:all 0.2s">Label</button><button class="export-chart-btn" id="save-cat-btn" title="Save Section as JPEG" style="display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:4px;border:1px solid var(--line);font-size:.65rem;font-weight:700;color:var(--text-sec);cursor:pointer;background:var(--bg);transition:all 0.2s"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>JPEG</button></div>
+          <div style="display:flex;align-items:center;gap:6px"><button type="button" class="export-chart-btn ${state.chartLabels.cat ? 'active' : ''}" id="lbl-cat-btn" title="Toggle Data Labels"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:13px;height:13px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z"></path></svg>Label</button><button type="button" class="export-chart-btn" id="save-cat-btn" title="Save Section as JPEG"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>JPEG</button></div>
         </div>
         <div class="hint">Frequency of faults by category and type across filtered records</div>
         <div style="height:230px;position:relative;width:100%"><canvas id="acm-category-chart"></canvas></div>
@@ -3278,7 +3276,7 @@
       <div class="panel">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
           <h3 style="margin:0">ACM Distribution</h3>
-          <div style="display:flex;gap:6px"><button class="export-chart-btn" id="lbl-urg-btn" title="Toggle Data Labels" style="display:inline-flex;align-items:center;padding:4px 8px;border-radius:4px;border:1px solid var(--line);font-size:.65rem;font-weight:700;color:var(--text-sec);cursor:pointer;background:var(--bg);transition:all 0.2s">Label</button><button class="export-chart-btn" id="save-urg-btn" title="Save Section as JPEG" style="display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:4px;border:1px solid var(--line);font-size:.65rem;font-weight:700;color:var(--text-sec);cursor:pointer;background:var(--bg);transition:all 0.2s"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>JPEG</button></div>
+          <div style="display:flex;align-items:center;gap:6px"><button type="button" class="export-chart-btn ${state.chartLabels.urg ? 'active' : ''}" id="lbl-urg-btn" title="Toggle Data Labels"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:13px;height:13px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z"></path></svg>Label</button><button type="button" class="export-chart-btn" id="save-urg-btn" title="Save Section as JPEG"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>JPEG</button></div>
         </div>
         <div class="hint">Distribution of filtered records by urgency level and maintenance type</div>
         <div class="dual-donut-wrap">
@@ -3316,10 +3314,10 @@
       <div class="panel">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
           <h3 id="parts-panel-title" style="margin:0">Parts Overview</h3>
-          <div style="display:flex;gap:6px">
-            <button class="export-chart-btn" id="toggle-parts-conv-btn" title="Toggle Chart View" style="display:inline-flex;align-items:center;padding:4px 8px;border-radius:4px;border:1px solid var(--line);font-size:.65rem;font-weight:700;color:var(--text-sec);cursor:pointer;background:var(--bg);transition:all 0.2s">Conveyor</button>
-            <button class="export-chart-btn" id="lbl-parts-btn" title="Toggle Data Labels" style="display:inline-flex;align-items:center;padding:4px 8px;border-radius:4px;border:1px solid var(--line);font-size:.65rem;font-weight:700;color:var(--text-sec);cursor:pointer;background:var(--bg);transition:all 0.2s">Label</button>
-            <button class="export-chart-btn" id="save-parts-btn" title="Save Section as JPEG" style="display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:4px;border:1px solid var(--line);font-size:.65rem;font-weight:700;color:var(--text-sec);cursor:pointer;background:var(--bg);transition:all 0.2s"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>JPEG</button>
+          <div style="display:flex;align-items:center;gap:6px">
+            <button type="button" class="export-chart-btn" id="toggle-parts-conv-btn" title="Toggle Chart View">Conveyor</button>
+            <button type="button" class="export-chart-btn ${state.chartLabels.parts ? 'active' : ''}" id="lbl-parts-btn" title="Toggle Data Labels"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:13px;height:13px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z"></path></svg>Label</button>
+            <button type="button" class="export-chart-btn" id="save-parts-btn" title="Save Section as JPEG"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>JPEG</button>
           </div>
         </div>
         <div id="parts-panel-hint" class="hint">Frequency of replaced/affected parts (Top 15)</div>
@@ -3794,28 +3792,33 @@
         });
       });
 
-      const bindLbl = (btnId, chartObjs, pluginId) => {
+      const bindLbl = (btnId, stateKey, chartObjs, pluginId) => {
         const btn = document.getElementById(btnId);
         const list = (Array.isArray(chartObjs) ? chartObjs : [chartObjs]).filter(Boolean);
         if(!btn || !list.length) return;
-        btn.addEventListener('click', () => {
-          const primary = list[0];
-          if (!primary.options.plugins[pluginId]) primary.options.plugins[pluginId] = { display: false };
-          const isDisp = !primary.options.plugins[pluginId].display;
+        const applyLabelState = (isDisp) => {
           list.forEach(ch => {
             if (!ch.options.plugins[pluginId]) ch.options.plugins[pluginId] = { display: false };
             ch.options.plugins[pluginId].display = isDisp;
             ch.update();
           });
-          btn.style.backgroundColor = isDisp ? 'var(--line-dark)' : 'var(--bg)';
-          btn.style.color = isDisp ? '#ffffff' : 'var(--text-sec)';
-          btn.style.borderColor = isDisp ? 'var(--line-dark)' : 'var(--line)';
+          btn.classList.toggle('active', isDisp);
+        };
+        if (state.chartLabels && state.chartLabels[stateKey]) {
+          applyLabelState(true);
+        }
+        btn.addEventListener('click', () => {
+          const primary = list[0];
+          if (!primary.options.plugins[pluginId]) primary.options.plugins[pluginId] = { display: false };
+          const isDisp = !primary.options.plugins[pluginId].display;
+          if (state.chartLabels) state.chartLabels[stateKey] = isDisp;
+          applyLabelState(isDisp);
         });
       };
       
-      bindLbl('lbl-cat-btn', categoryChart, 'valueLabels');
-      bindLbl('lbl-parts-btn', partsChart, 'valueLabels');
-      bindLbl('lbl-urg-btn', [urgencyChart, maintChart], 'sliceLabels');
+      bindLbl('lbl-cat-btn', 'cat', categoryChart, 'valueLabels');
+      bindLbl('lbl-parts-btn', 'parts', partsChart, 'valueLabels');
+      bindLbl('lbl-urg-btn', 'urg', [urgencyChart, maintChart], 'sliceLabels');
 
       const togglePartsConvBtn = document.getElementById('toggle-parts-conv-btn');
       if (togglePartsConvBtn) {
@@ -5627,8 +5630,8 @@
     notifyOfflineEntry(false);
   });
 
-  // 30-second automatic background refresh + immediate refresh on returning to tab
-  setInterval(runBackgroundRefresh, 30000);
+  // 90-second automatic background refresh + immediate refresh on returning to tab
+  setInterval(runBackgroundRefresh, 90000);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') runBackgroundRefresh();
   });
