@@ -169,6 +169,14 @@
   #acm-root .nd-me5-tbl{width:100%;border-collapse:collapse;margin-top:4px}
   #acm-root .nd-me5-tbl th{background:#e2e8f0;font-weight:800;font-size:8.3px;padding:2px 4px;border:1px solid #334155;text-align:center}
   #acm-root .nd-me5-tbl td{font-size:8.6px;padding:2px 4px;border:1px solid #334155;text-align:center;font-weight:700}
+  #acm-root .res-btn-chk-wrap{display:none;margin:4px 0 7px;align-items:center;flex-wrap:wrap;gap:8px}
+  #acm-root .res-btn-chk-wrap.visible{display:flex}
+  #acm-root .res-btn-chk-pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:8px;border:1.5px solid #6ee7b7;background:#ecfdf5;color:#065f46;font-size:.76rem;font-weight:700;cursor:pointer;user-select:none;transition:all .15s}
+  #acm-root .res-btn-chk-pill:hover{background:#d1fae5;border-color:#10b981}
+  #acm-root .res-btn-chk-pill.checked{background:#059669;border-color:#047857;color:#ffffff;box-shadow:0 2px 6px rgba(5,150,105,.22)}
+  #acm-root .res-btn-chk-pill input[type="checkbox"]{width:15px;height:15px;accent-color:#047857;cursor:pointer;margin:0}
+  #acm-root .res-btn-chk-pill.checked input[type="checkbox"]{accent-color:#ffffff}
+  #acm-root .res-btn-chk-hint{font-size:.69rem;color:var(--text-sec);font-weight:500}
   #acm-root .btn{border:none;padding:8px 14px;border-radius:8px;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;justify-content:center;gap:5px;line-height:1.2}
   #acm-root .btn:disabled{opacity:.65;cursor:not-allowed}
   #acm-root .btn-sm{padding:5px 10px;font-size:.74rem;border-radius:7px}
@@ -1586,6 +1594,72 @@
     }).filter(Boolean);
   }
 
+  function formatEquipItemCode(rec) {
+    if (!rec || typeof rec !== 'object') return '';
+    const ln = String(rec.lineEquipment || '').trim();
+    const no = String(rec.equipNo || '').trim();
+    if (ln && no) return `${ln}-${no}`;
+    return ln || no || '';
+  }
+
+  function hasRequestOfActionToChange(rec) {
+    if (!rec || !rec.requestOfAction) return false;
+    return String(rec.requestOfAction)
+      .split(',')
+      .map(s => s.trim().toUpperCase())
+      .includes('TO CHANGE');
+  }
+
+  function syncPartsRecordsForRequestAction(rec) {
+    if (!rec || typeof rec !== 'object') return false;
+    rec.parts = ensureRows(rec.parts, 9, () => ({ item:'', spec:'', part:'', qty:'', dismantle:'', sap:'' }));
+    const equipItemCode = formatEquipItemCode(rec);
+    const isToChange = hasRequestOfActionToChange(rec);
+    const prevAuto = rec._lastAutoEquipItem || '';
+    let changed = false;
+
+    if (isToChange && equipItemCode) {
+      const filledIndices = [];
+      rec.parts.forEach((p, idx) => {
+        if (p && (checkReq(p.item) || checkReq(p.spec) || checkReq(p.part) || checkReq(p.qty) || checkReq(p.dismantle) || checkReq(p.sap))) {
+          filledIndices.push(idx);
+        }
+      });
+
+      if (filledIndices.length === 0) {
+        rec.parts[0].item = equipItemCode;
+        changed = true;
+      } else {
+        filledIndices.forEach(idx => {
+          const p = rec.parts[idx];
+          if (!checkReq(p.item) || (prevAuto && p.item === prevAuto)) {
+            if (p.item !== equipItemCode) {
+              p.item = equipItemCode;
+              changed = true;
+            }
+          }
+        });
+      }
+      rec._lastAutoEquipItem = equipItemCode;
+    } else if (!isToChange && prevAuto) {
+      const p0 = rec.parts[0];
+      if (
+        p0 &&
+        p0.item === prevAuto &&
+        !checkReq(p0.spec) &&
+        !checkReq(p0.part) &&
+        !checkReq(p0.qty) &&
+        !checkReq(p0.dismantle) &&
+        !checkReq(p0.sap)
+      ) {
+        p0.item = '';
+        delete rec._lastAutoEquipItem;
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
   function applyMe5PulleyDetailsToAcmRecord(rec, pulleyDetails) {
     if (!rec || !Array.isArray(pulleyDetails) || !pulleyDetails.length) return false;
     rec._me5PulleyDetails = pulleyDetails;
@@ -1601,21 +1675,61 @@
       }
     });
 
-    // 2. Pre-fill ACM Parts Records (r.parts) when blank so Memo Details, Memo View & New Memo View carry all 5 matrix fields
+    // 2. Migrate any legacy v3 auto-filled pulley rows (where Item had "PULLEY / ROLLER (NO. ...)" and SAP had Parts No.)
     rec.parts = ensureRows(rec.parts, 9, () => ({ item:'', spec:'', part:'', qty:'', dismantle:'', sap:'' }));
-    const hasAnyPartLogged = rec.parts.some(p => checkReq(p.item) || checkReq(p.spec) || checkReq(p.part) || checkReq(p.sap));
-    if (!hasAnyPartLogged) {
+    const equipItemCode = formatEquipItemCode(rec);
+    rec.parts.forEach((p, idx) => {
+      if (!p) return;
+      if (/^PULLEY\s*\/\s*ROLLER\s*\(NO\./i.test(String(p.item || '').trim())) {
+        const d = pulleyDetails[idx] || null;
+        const migratedSpec = (d && d.partsNo) ? d.partsNo : String(p.sap || '').trim();
+        p.item = equipItemCode;
+        if (migratedSpec) p.spec = migratedSpec;
+        if (!checkReq(p.part)) p.part = 'PULLEY';
+        if (!checkReq(p.qty)) p.qty = '1';
+        p.dismantle = 'NG';
+        if (p.sap && (!d || String(p.sap).trim() === d.partsNo || String(p.sap).trim() === migratedSpec)) {
+          p.sap = '';
+        }
+        changed = true;
+      }
+    });
+
+    // 3. Pre-fill ACM Parts Records for BHS-ME5:
+    //    Item/Equipment name = Line/Equipment-No., Specification = Parts No., Dismantle = NG, SAP No / Others = blank
+    const hasDetailedPartsLogged = rec.parts.some(p =>
+      checkReq(p.spec) || checkReq(p.part) || checkReq(p.qty) || checkReq(p.dismantle) || checkReq(p.sap)
+    );
+    if (!hasDetailedPartsLogged) {
       pulleyDetails.slice(0, 9).forEach((d, idx) => {
         rec.parts[idx] = {
-          item: `PULLEY / ROLLER (NO. ${d.no})`,
-          spec: `A: ${d.dimA} | B: ${d.dimB} | SHAFT: ${d.shaft}`,
+          item: equipItemCode,
+          spec: d.partsNo || '',
           part: 'PULLEY',
           qty: '1',
-          dismantle: d.temp ? `NG (${d.temp}°C)` : 'NG',
-          sap: d.partsNo
+          dismantle: 'NG',
+          sap: ''
         };
       });
+      if (equipItemCode) rec._lastAutoEquipItem = equipItemCode;
       changed = true;
+    } else {
+      const prevAuto = rec._lastAutoEquipItem || '';
+      pulleyDetails.slice(0, 9).forEach((d, idx) => {
+        const p = rec.parts[idx];
+        if (!p) return;
+        if (equipItemCode && (!checkReq(p.item) || (prevAuto && p.item === prevAuto))) {
+          if (p.item !== equipItemCode) {
+            p.item = equipItemCode;
+            changed = true;
+          }
+        }
+        if (/^NG\s*\(/i.test(String(p.dismantle || '').trim())) {
+          p.dismantle = 'NG';
+          changed = true;
+        }
+      });
+      if (equipItemCode) rec._lastAutoEquipItem = equipItemCode;
     }
     return changed;
   }
@@ -1745,6 +1859,7 @@
         if (!nr.title || nr.title === 'CONVEYOR BELT') nr.title = 'PULLEY/ROLLER';
         applyMe5PulleyDetailsToAcmRecord(nr, me5PulleyDetails);
       }
+      syncPartsRecordsForRequestAction(nr);
 
       syncRecordTimesFromPhotos(nr);
       syncAutoHistory(nr, false);
@@ -4321,6 +4436,57 @@
 
   function getActive() { return state.activeId ? (state.records.find(r => String(r.createdAt) === String(state.activeId)) || null) : null; }
 
+  const RESULT_BTN_LABEL = 'Back to Normal (BTN)';
+
+  function hasBtnResultText(val) {
+    return /Back to Normal\s*\(BTN\)/i.test(String(val || ''));
+  }
+
+  function toggleBtnInResultDetail(currentVal, shouldInclude) {
+    const raw = String(currentVal || '').trim();
+    if (shouldInclude) {
+      if (hasBtnResultText(raw)) return raw;
+      return raw ? `${RESULT_BTN_LABEL} - ${raw}` : RESULT_BTN_LABEL;
+    }
+    return raw
+      .replace(/Back to Normal\s*\(BTN\)\s*(?:[-–—,:;|/]\s*)?/gi, '')
+      .replace(/(?:\s*[-–—,:;|/]\s*)?Back to Normal\s*\(BTN\)/gi, '')
+      .trim();
+  }
+
+  function renderResultDetailFieldHtml(r) {
+    const isTestedOk = r.resultCat === 'testedOK';
+    const isBtnChecked = isTestedOk && hasBtnResultText(r.resultDetail);
+    return `<div class="f-wrap" style="margin-top:10px">
+      <span>Detail / Status</span>
+      <div class="res-btn-chk-wrap ${isTestedOk ? 'visible' : ''}" id="acm-res-btn-wrap">
+        <label class="res-btn-chk-pill ${isBtnChecked ? 'checked' : ''}" id="acm-res-btn-pill">
+          <input type="checkbox" id="acm-res-btn-chk" ${isBtnChecked ? 'checked' : ''}/>
+          <span>${RESULT_BTN_LABEL}</span>
+        </label>
+        <span class="res-btn-chk-hint">Select to auto-fill "${RESULT_BTN_LABEL}" without typing</span>
+      </div>
+      <textarea data-path="resultDetail" placeholder="${isTestedOk ? 'Tick Back to Normal (BTN) above or enter additional details...' : 'Enter detail / status...'}">${esc(r.resultDetail)}</textarea>
+    </div>`;
+  }
+
+  function updatePartsDom(container, r) {
+    const secParts = container.querySelector('#sec-parts');
+    if (!secParts) return;
+    const rows = ensureRows(r.parts, 9, () => ({ item:'', spec:'', part:'', qty:'', dismantle:'', sap:'' }));
+    rows.forEach((p, idx) => {
+      ['item', 'spec', 'part', 'qty', 'dismantle', 'sap'].forEach(col => {
+        const inp = secParts.querySelector(`[data-path="parts.${idx}.${col}"]`);
+        if (inp && document.activeElement !== inp && inp.value !== (p[col] || '')) {
+          inp.value = p[col] || '';
+        }
+      });
+    });
+    const hasAny = rows.some(p => checkReq(p.item) || checkReq(p.spec) || checkReq(p.part) || checkReq(p.qty) || checkReq(p.dismantle) || checkReq(p.sap));
+    const shouldShow = !r.isDraft || hasAny || hasRequestOfActionToChange(r);
+    secParts.style.display = shouldShow ? '' : 'none';
+  }
+
   function renderInput(container) {
     let r = getActive();
     if (!r) { r = blankRecord(); r.reportNo = getNextReportNo(); state.records.unshift(r); state.activeId = r.createdAt; state.isDirty = false; }
@@ -4331,8 +4497,11 @@
     // Ensure photo timestamps populate any blank Happening/Action Date & Time fields
     syncRecordTimesFromPhotos(r);
 
-    // Auto-populate matching history on open/render while preserving manual entries when no matches exist
+    // Auto-populate matching history & Parts Records (BHS-ME5 matrix + Request of action: TO CHANGE)
     const historySyncInfo = syncAutoHistory(r, false);
+    const me5PulleyList = getRecordMe5PulleyDetails(r);
+    if (me5PulleyList.length > 0) applyMe5PulleyDetailsToAcmRecord(r, me5PulleyList);
+    syncPartsRecordsForRequestAction(r);
     if (!state.isDirty) state.cleanActiveRecord = JSON.parse(JSON.stringify(r));
 
     const options = state.records.slice().sort((a,b)=>b.createdAt-a.createdAt).map(x => `<option value="${x.createdAt}" ${String(x.createdAt)===String(r.createdAt)?'selected':''}>${x.isDraft?'[Draft] ':(x.syncPending?'[Pending Sync] ':'')}BHS/ACM ${x.reportNo||'N/A'}</option>`).join('');
@@ -4342,15 +4511,13 @@
     if(currentLine) { noOptions.push('OTHERS'); noOptions.push('CART'); }
     const isNewDraft = Boolean(r.isDraft);
     const postFindingsStyle = isNewDraft ? 'style="display:none"' : '';
-    const me5PulleyList = getRecordMe5PulleyDetails(r);
-    if (me5PulleyList.length > 0) applyMe5PulleyDetailsToAcmRecord(r, me5PulleyList);
-    const hasPrefilledParts = (r.parts || []).some(p => checkReq(p.item) || checkReq(p.spec) || checkReq(p.sap));
-    const partsSecStyle = (isNewDraft && !hasPrefilledParts) ? 'style="display:none"' : '';
+    const hasPrefilledParts = (r.parts || []).some(p => checkReq(p.item) || checkReq(p.spec) || checkReq(p.part) || checkReq(p.qty) || checkReq(p.dismantle) || checkReq(p.sap));
+    const partsSecStyle = (isNewDraft && !hasPrefilledParts && !hasRequestOfActionToChange(r)) ? 'style="display:none"' : '';
     const linkedPpmMeta = findLinkedPpmMetaForAcm(r);
     const ppmLinkedBannerHtml = linkedPpmMeta
       ? `<div class="ppm-handoff-banner"><div style="flex:1;min-width:240px"><div><b>🔗 Linked to PPM Inspection</b> — Originated from ${renderPpmJumpBadgeHtml(r)}${linkedPpmMeta.ppmSopNo ? ` (${escHtml(linkedPpmMeta.ppmSopNo)})` : ''}${r._fromPpmNgItems ? ` • NG Item(s): <b>${escHtml(r._fromPpmNgItems)}</b>` : ''}.${r.isDraft ? ' Review the pre-filled details &amp; "Before" photo and click <b>Submit ✔</b>.' : ''}</div>${renderMe5PulleyMatrixHtml(me5PulleyList, false)}</div>${renderPpmJumpBadgeHtml(r)}</div>`
       : (me5PulleyList.length > 0 ? `<div class="ppm-handoff-banner"><div style="flex:1;min-width:240px">${renderMe5PulleyMatrixHtml(me5PulleyList, false)}</div></div>` : '');
-    container.innerHTML = `<div class="form-shell">${ppmLinkedBannerHtml}<div class="form-toolbar"><div class="rec-select"><span style="font-weight:700">Report No.:</span><select class="recpick" id="acm-recpick">${options}</select><div class="toolbar-status-box" id="acm-toolbar-status"></div></div><div class="btn-row"><button type="button" class="btn btn-ghost" id="acm-new-btn">✚ Add New Memo</button><button type="button" class="btn btn-danger" id="acm-del-btn">Delete ✘</button><button type="button" class="btn btn-success" id="acm-submit-btn">Submit ✔</button><button type="button" class="btn btn-primary" id="acm-view-btn">View Memo ➜</button></div></div><div class="sec"><div class="sec-title">Notification &amp; Work Order</div><div class="grid g5">${field('Notification No.','notificationNo',r.notificationNo)}${field('Work Order No.','workOrderNo',r.workOrderNo)}${selectField('Maintenance Type','maintenanceType',r.maintenanceType,['Breakdown','Corrective','Preventive'])}${field('Report No. (BHS/ACM)','reportNo',r.reportNo,'text','readonly style="background:var(--line);cursor:not-allowed"')}${field('Time of Happening','timeOfHappening',r.timeOfHappening,'time','readonly class="locked-field" tabindex="-1"')}</div><div class="grid g4" style="margin-top:10px">${field('Date','happeningDate',r.happeningDate,'date','readonly class="locked-field" tabindex="-1"')}${selectField('Issued By','issuedBy',r.issuedBy,ISSUED_BY_NAMES)}${groupField('Group','issuedGroup',igBase,igVendor)}${field('Checked (TA/ST)','checkedBy',r.checkedBy)}</div></div><div class="sec"><div class="sec-title">Title &amp; Equipment</div><div class="grid g2">${searchableSelectField('Title', 'title', r.title, TITLE_OPTIONS, 'title-list')}${field('Conveyor/Item','conveyorItem',r.conveyorItem,'text','readonly style="background:var(--line);cursor:not-allowed"')}</div><div class="grid g2" style="margin-top:10px">${searchableSelectField('Line/Equipment','lineEquipment',r.lineEquipment,Object.keys(EQUIP_DB).sort(),'line-list')}${searchableSelectField('No.','equipNo',r.equipNo,noOptions,'no-list')}</div></div>${renderRefImageSectionHtml(r)}<div class="sec" id="sec-category"><div class="sec-title">Category &amp; Type of Error</div><div class="check-row">${Object.entries(CATS).map(([k,l])=>checkbox(l,(r.cat1||{})[k],'cat1.'+k)).join('')}</div><div class="check-row" style="margin-top:8px">${Object.entries(CATS2).map(([k,l])=>checkbox(l,(r.cat2||{})[k],'cat2.'+k)).join('')}</div></div><div class="sec" id="sec-urgency"><div class="sec-title">Degree of Urgency</div><div class="radio-row">${Object.entries(URGENCY).map(([k,l])=>radio('urgency',l,k,r.urgency===k,'urgency')).join('')}</div></div><div class="sec" id="sec-reason-detail"><div class="sec-title">Reason / Detail</div>${reasonDetailField('Select reason / detail (optional prefix appears in front in ALL CAPS)', r.reasonDetail)}</div><div class="sec collapsible-sec collapsed" id="sec-monitoring" ${postFindingsStyle}><div class="sec-collapse-head" role="button" tabindex="0" aria-expanded="false"><div class="sec-collapse-left"><div class="sec-title">Monitoring Status (Progress)</div><span class="sec-optional-tag">Optional</span></div><span class="sec-collapse-chev">▾</span></div><div class="sec-collapse-body"><div class="table-scroll"><table class="editrows"><thead><tr><th>Insp. Date</th><th>By</th><th>Result</th><th>Insp. Date</th><th>By</th><th>Result</th></tr></thead><tbody>${(r.monitoring||[]).map((m,i)=>`<tr><td><input type="date" data-path="monitoring.${i}.d1" value="${m.d1||''}"/></td><td><input type="text" data-path="monitoring.${i}.b1" value="${escAttr(m.b1)}"/></td><td><input type="text" data-path="monitoring.${i}.r1" value="${escAttr(m.r1)}"/></td><td><input type="date" data-path="monitoring.${i}.d2" value="${m.d2||''}"/></td><td><input type="text" data-path="monitoring.${i}.b2" value="${escAttr(m.b2)}"/></td><td><input type="text" data-path="monitoring.${i}.r2" value="${escAttr(m.r2)}"/></td></tr>`).join('')}</tbody></table></div></div></div><div class="sec collapsible-sec collapsed" id="sec-spare-part" ${postFindingsStyle}><div class="sec-collapse-head" role="button" tabindex="0" aria-expanded="false"><div class="sec-collapse-left"><div class="sec-title">Spare Part Status</div><span class="sec-optional-tag">Optional</span></div><span class="sec-collapse-chev">▾</span></div><div class="sec-collapse-body"><div class="hint" style="font-size:.65rem;color:var(--text-sec);margin-bottom:6px">Row 1</div><div class="grid g5">${field('Stock:','spStock',r.spStock)}${field('Stock Qty','spStockQty',r.spStockQty)}${field('Stock: Critical','spStockCritical',r.spStockCritical)}${field('Checked by','spCheckedBy',r.spCheckedBy)}${field('Qty','spQty',r.spQty)}</div><div class="hint" style="font-size:.65rem;color:var(--text-sec);margin:10px 0 6px">Row 2</div><div class="grid g5">${field('Location','spLocation',r.spLocation)}${field('Check by','spCheckBy',r.spCheckBy)}${field('Request date','spRequestDate',r.spRequestDate,'date')}${field('Delivery date','spDeliveryDate',r.spDeliveryDate,'date')}${field('Location (2)','spLocation2',r.spLocation2)}</div></div></div><div class="sec" id="sec-request-action"><div class="sec-title">Request of Action</div>${multiSelectField('Request of action','requestOfAction',r.requestOfAction,REQUEST_ACTION_OPTIONS,false,'Select request of action...','Search action...',true)}</div><div class="sec" id="sec-history" style="${historySyncInfo.matchedCount > 0 ? '' : 'display:none'}"><div class="sec-header"><div class="sec-title">History (Last 3 Changing Dates)</div><button type="button" class="btn btn-ghost btn-sm" id="acm-history-refresh-btn" title="Re-populate from previous records matching Title, Line/Equipment, and No.">↻ Refresh from Records</button></div><div id="acm-history-hint" class="history-hint ${historySyncInfo.matchedCount > 0 ? 'has-matches' : ''}">${esc(getHistoryHintText(historySyncInfo))}</div><div class="table-scroll compact-scroll"><table class="editrows"><thead><tr><th>#</th><th style="width:155px">Date</th><th>Remark</th></tr></thead><tbody>${(r.history||[]).map((h,i)=>`<tr><td style="width:30px">${i+1})</td><td><input type="date" data-path="history.${i}.date" value="${escAttr(h.date)}"/></td><td><input type="text" data-path="history.${i}.remark" value="${escAttr(h.remark)}" placeholder="Auto-filled from previous matching memos or enter manually..."/></td></tr>`).join('')}</tbody></table></div></div><div class="sec" id="sec-action" ${postFindingsStyle}><div class="sec-title">Action</div><div class="grid g3">${field('Date','actionDate',r.actionDate,'date','readonly class="locked-field" tabindex="-1"')}${multiSelectField('Done By','actDoneBy',r.actDoneBy,TECH_NAMES)}${groupField('Group','actGroup',agBase,agVendor)}</div><div class="grid g2" style="margin-top:10px">${field('Start time','actStartTime',r.actStartTime,'time')}${field('End time','actEndTime',r.actEndTime,'time','readonly class="locked-field" tabindex="-1"')}</div><div style="margin-top:10px"><div class="f-wrap"><span>Category</span><div class="radio-row">${Object.entries(ACTION_CAT).map(([k,l])=>radio('actionCat',l,k,r.actionCat===k,'actionCat')).join('')}</div></div></div><div style="margin-top:10px">${field('Detail','actionDetail',r.actionDetail,'textarea')}</div></div><div class="sec" id="sec-result" ${postFindingsStyle}><div class="sec-title">Result</div><div class="radio-row">${Object.entries(RESULT_CAT).map(([k,l])=>radio('resultCat',l,k,r.resultCat===k,'resultCat')).join('')}</div><div class="grid g4" style="margin-top:10px">${field('Speed (m/min)','paramSpeed',r.paramSpeed)}${field('Temp (°C)','paramTemp',r.paramTemp)}${field('Current (A)','paramCurrent',r.paramCurrent)}${field('Voltage (V)','paramVoltage',r.paramVoltage)}</div><div style="margin-top:10px">${field('Detail / Status','resultDetail',r.resultDetail,'textarea')}</div></div><div class="sec" id="sec-parts" ${partsSecStyle}><div class="sec-title">Parts Records</div><div class="table-scroll"><table class="editrows"><thead><tr><th>No.</th><th>Item/Equipment name</th><th>Specification</th><th>Part</th><th>Qty</th><th>Dismantle part status</th><th>SAP No / Others</th></tr></thead><tbody>${(r.parts||[]).map((p,i)=>`<tr><td style="width:30px">${i+1}</td><td><input type="text" data-path="parts.${i}.item" value="${escAttr(p.item)}"/></td><td><input type="text" data-path="parts.${i}.spec" value="${escAttr(p.spec)}"/></td><td><input type="text" data-path="parts.${i}.part" value="${escAttr(p.part)}"/></td><td><input type="text" data-path="parts.${i}.qty" value="${escAttr(p.qty)}"/></td><td><input type="text" data-path="parts.${i}.dismantle" value="${escAttr(p.dismantle)}"/></td><td><input type="text" data-path="parts.${i}.sap" value="${escAttr(p.sap)}"/></td></tr>`).join('')}</tbody></table></div></div><div class="sec" id="sec-checklist" ${postFindingsStyle}><div class="sec-title">Completion Checklist</div><div class="check-row">${checkbox('Create Notification',(r.flags||{}).createNotification,'flags.createNotification')}${checkbox('Create Work Order',(r.flags||{}).createWorkOrder,'flags.createWorkOrder')}${checkbox('Release Work Order',(r.flags||{}).releaseWorkOrder,'flags.releaseWorkOrder')}${checkbox('GMPS',(r.flags||{}).gmps,'flags.gmps')}</div><div class="check-row" style="margin-top:8px">${checkbox('Time Confirmation',(r.flags||{}).timeConfirmation,'flags.timeConfirmation')}${checkbox('TECO',(r.flags||{}).teco,'flags.teco')}${checkbox('Business Completion',(r.flags||{}).businessCompletion,'flags.businessCompletion')}</div></div><div class="sec" id="sec-signoff" ${postFindingsStyle}><div class="sec-title">Sign-off</div><div class="grid g3">${multiSelectField('Done By (TECH)','doneByName',r.doneByName,TECH_NAMES,true)}${selectField('Check By (TO)','checkByName',r.checkByName,TO_NAMES)}${selectField('Confirmed By (TE/E/SE)','confirmedByName',r.confirmedByName,CONF_NAMES)}</div></div><div class="form-toolbar" style="justify-content:flex-end;margin-top:14px;margin-bottom:0"><div class="btn-row"><button type="button" class="btn btn-success" id="acm-submit-btn-bottom">Submit ✔</button><button type="button" class="btn btn-primary" id="acm-view-btn-bottom">View Memo ➜</button></div></div></div>`;
+    container.innerHTML = `<div class="form-shell">${ppmLinkedBannerHtml}<div class="form-toolbar"><div class="rec-select"><span style="font-weight:700">Report No.:</span><select class="recpick" id="acm-recpick">${options}</select><div class="toolbar-status-box" id="acm-toolbar-status"></div></div><div class="btn-row"><button type="button" class="btn btn-ghost" id="acm-new-btn">✚ Add New Memo</button><button type="button" class="btn btn-danger" id="acm-del-btn">Delete ✘</button><button type="button" class="btn btn-success" id="acm-submit-btn">Submit ✔</button><button type="button" class="btn btn-primary" id="acm-view-btn">View Memo ➜</button></div></div><div class="sec"><div class="sec-title">Notification &amp; Work Order</div><div class="grid g5">${field('Notification No.','notificationNo',r.notificationNo)}${field('Work Order No.','workOrderNo',r.workOrderNo)}${selectField('Maintenance Type','maintenanceType',r.maintenanceType,['Breakdown','Corrective','Preventive'])}${field('Report No. (BHS/ACM)','reportNo',r.reportNo,'text','readonly style="background:var(--line);cursor:not-allowed"')}${field('Time of Happening','timeOfHappening',r.timeOfHappening,'time','readonly class="locked-field" tabindex="-1"')}</div><div class="grid g4" style="margin-top:10px">${field('Date','happeningDate',r.happeningDate,'date','readonly class="locked-field" tabindex="-1"')}${selectField('Issued By','issuedBy',r.issuedBy,ISSUED_BY_NAMES)}${groupField('Group','issuedGroup',igBase,igVendor)}${field('Checked (TA/ST)','checkedBy',r.checkedBy)}</div></div><div class="sec"><div class="sec-title">Title &amp; Equipment</div><div class="grid g2">${searchableSelectField('Title', 'title', r.title, TITLE_OPTIONS, 'title-list')}${field('Conveyor/Item','conveyorItem',r.conveyorItem,'text','readonly style="background:var(--line);cursor:not-allowed"')}</div><div class="grid g2" style="margin-top:10px">${searchableSelectField('Line/Equipment','lineEquipment',r.lineEquipment,Object.keys(EQUIP_DB).sort(),'line-list')}${searchableSelectField('No.','equipNo',r.equipNo,noOptions,'no-list')}</div></div>${renderRefImageSectionHtml(r)}<div class="sec" id="sec-category"><div class="sec-title">Category &amp; Type of Error</div><div class="check-row">${Object.entries(CATS).map(([k,l])=>checkbox(l,(r.cat1||{})[k],'cat1.'+k)).join('')}</div><div class="check-row" style="margin-top:8px">${Object.entries(CATS2).map(([k,l])=>checkbox(l,(r.cat2||{})[k],'cat2.'+k)).join('')}</div></div><div class="sec" id="sec-urgency"><div class="sec-title">Degree of Urgency</div><div class="radio-row">${Object.entries(URGENCY).map(([k,l])=>radio('urgency',l,k,r.urgency===k,'urgency')).join('')}</div></div><div class="sec" id="sec-reason-detail"><div class="sec-title">Reason / Detail</div>${reasonDetailField('Select reason / detail (optional prefix appears in front in ALL CAPS)', r.reasonDetail)}</div><div class="sec collapsible-sec collapsed" id="sec-monitoring" ${postFindingsStyle}><div class="sec-collapse-head" role="button" tabindex="0" aria-expanded="false"><div class="sec-collapse-left"><div class="sec-title">Monitoring Status (Progress)</div><span class="sec-optional-tag">Optional</span></div><span class="sec-collapse-chev">▾</span></div><div class="sec-collapse-body"><div class="table-scroll"><table class="editrows"><thead><tr><th>Insp. Date</th><th>By</th><th>Result</th><th>Insp. Date</th><th>By</th><th>Result</th></tr></thead><tbody>${(r.monitoring||[]).map((m,i)=>`<tr><td><input type="date" data-path="monitoring.${i}.d1" value="${m.d1||''}"/></td><td><input type="text" data-path="monitoring.${i}.b1" value="${escAttr(m.b1)}"/></td><td><input type="text" data-path="monitoring.${i}.r1" value="${escAttr(m.r1)}"/></td><td><input type="date" data-path="monitoring.${i}.d2" value="${m.d2||''}"/></td><td><input type="text" data-path="monitoring.${i}.b2" value="${escAttr(m.b2)}"/></td><td><input type="text" data-path="monitoring.${i}.r2" value="${escAttr(m.r2)}"/></td></tr>`).join('')}</tbody></table></div></div></div><div class="sec collapsible-sec collapsed" id="sec-spare-part" ${postFindingsStyle}><div class="sec-collapse-head" role="button" tabindex="0" aria-expanded="false"><div class="sec-collapse-left"><div class="sec-title">Spare Part Status</div><span class="sec-optional-tag">Optional</span></div><span class="sec-collapse-chev">▾</span></div><div class="sec-collapse-body"><div class="hint" style="font-size:.65rem;color:var(--text-sec);margin-bottom:6px">Row 1</div><div class="grid g5">${field('Stock:','spStock',r.spStock)}${field('Stock Qty','spStockQty',r.spStockQty)}${field('Stock: Critical','spStockCritical',r.spStockCritical)}${field('Checked by','spCheckedBy',r.spCheckedBy)}${field('Qty','spQty',r.spQty)}</div><div class="hint" style="font-size:.65rem;color:var(--text-sec);margin:10px 0 6px">Row 2</div><div class="grid g5">${field('Location','spLocation',r.spLocation)}${field('Check by','spCheckBy',r.spCheckBy)}${field('Request date','spRequestDate',r.spRequestDate,'date')}${field('Delivery date','spDeliveryDate',r.spDeliveryDate,'date')}${field('Location (2)','spLocation2',r.spLocation2)}</div></div></div><div class="sec" id="sec-request-action"><div class="sec-title">Request of Action</div>${multiSelectField('Request of action','requestOfAction',r.requestOfAction,REQUEST_ACTION_OPTIONS,false,'Select request of action...','Search action...',true)}</div><div class="sec" id="sec-history" style="${historySyncInfo.matchedCount > 0 ? '' : 'display:none'}"><div class="sec-header"><div class="sec-title">History (Last 3 Changing Dates)</div><button type="button" class="btn btn-ghost btn-sm" id="acm-history-refresh-btn" title="Re-populate from previous records matching Title, Line/Equipment, and No.">↻ Refresh from Records</button></div><div id="acm-history-hint" class="history-hint ${historySyncInfo.matchedCount > 0 ? 'has-matches' : ''}">${esc(getHistoryHintText(historySyncInfo))}</div><div class="table-scroll compact-scroll"><table class="editrows"><thead><tr><th>#</th><th style="width:155px">Date</th><th>Remark</th></tr></thead><tbody>${(r.history||[]).map((h,i)=>`<tr><td style="width:30px">${i+1})</td><td><input type="date" data-path="history.${i}.date" value="${escAttr(h.date)}"/></td><td><input type="text" data-path="history.${i}.remark" value="${escAttr(h.remark)}" placeholder="Auto-filled from previous matching memos or enter manually..."/></td></tr>`).join('')}</tbody></table></div></div><div class="sec" id="sec-action" ${postFindingsStyle}><div class="sec-title">Action</div><div class="grid g3">${field('Date','actionDate',r.actionDate,'date','readonly class="locked-field" tabindex="-1"')}${multiSelectField('Done By','actDoneBy',r.actDoneBy,TECH_NAMES)}${groupField('Group','actGroup',agBase,agVendor)}</div><div class="grid g2" style="margin-top:10px">${field('Start time','actStartTime',r.actStartTime,'time')}${field('End time','actEndTime',r.actEndTime,'time','readonly class="locked-field" tabindex="-1"')}</div><div style="margin-top:10px"><div class="f-wrap"><span>Category</span><div class="radio-row">${Object.entries(ACTION_CAT).map(([k,l])=>radio('actionCat',l,k,r.actionCat===k,'actionCat')).join('')}</div></div></div><div style="margin-top:10px">${field('Detail','actionDetail',r.actionDetail,'textarea')}</div></div><div class="sec" id="sec-result" ${postFindingsStyle}><div class="sec-title">Result</div><div class="radio-row">${Object.entries(RESULT_CAT).map(([k,l])=>radio('resultCat',l,k,r.resultCat===k,'resultCat')).join('')}</div><div class="grid g4" style="margin-top:10px">${field('Speed (m/min)','paramSpeed',r.paramSpeed)}${field('Temp (°C)','paramTemp',r.paramTemp)}${field('Current (A)','paramCurrent',r.paramCurrent)}${field('Voltage (V)','paramVoltage',r.paramVoltage)}</div>${renderResultDetailFieldHtml(r)}</div><div class="sec" id="sec-parts" ${partsSecStyle}><div class="sec-title">Parts Records</div><div class="table-scroll"><table class="editrows"><thead><tr><th>No.</th><th>Item/Equipment name</th><th>Specification</th><th>Part</th><th>Qty</th><th>Dismantle part status</th><th>SAP No / Others</th></tr></thead><tbody>${(r.parts||[]).map((p,i)=>`<tr><td style="width:30px">${i+1}</td><td><input type="text" data-path="parts.${i}.item" value="${escAttr(p.item)}"/></td><td><input type="text" data-path="parts.${i}.spec" value="${escAttr(p.spec)}"/></td><td><input type="text" data-path="parts.${i}.part" value="${escAttr(p.part)}"/></td><td><input type="text" data-path="parts.${i}.qty" value="${escAttr(p.qty)}"/></td><td><input type="text" data-path="parts.${i}.dismantle" value="${escAttr(p.dismantle)}"/></td><td><input type="text" data-path="parts.${i}.sap" value="${escAttr(p.sap)}"/></td></tr>`).join('')}</tbody></table></div></div><div class="sec" id="sec-checklist" ${postFindingsStyle}><div class="sec-title">Completion Checklist</div><div class="check-row">${checkbox('Create Notification',(r.flags||{}).createNotification,'flags.createNotification')}${checkbox('Create Work Order',(r.flags||{}).createWorkOrder,'flags.createWorkOrder')}${checkbox('Release Work Order',(r.flags||{}).releaseWorkOrder,'flags.releaseWorkOrder')}${checkbox('GMPS',(r.flags||{}).gmps,'flags.gmps')}</div><div class="check-row" style="margin-top:8px">${checkbox('Time Confirmation',(r.flags||{}).timeConfirmation,'flags.timeConfirmation')}${checkbox('TECO',(r.flags||{}).teco,'flags.teco')}${checkbox('Business Completion',(r.flags||{}).businessCompletion,'flags.businessCompletion')}</div></div><div class="sec" id="sec-signoff" ${postFindingsStyle}><div class="sec-title">Sign-off</div><div class="grid g3">${multiSelectField('Done By (TECH)','doneByName',r.doneByName,TECH_NAMES,true)}${selectField('Check By (TO)','checkByName',r.checkByName,TO_NAMES)}${selectField('Confirmed By (TE/E/SE)','confirmedByName',r.confirmedByName,CONF_NAMES)}</div></div><div class="form-toolbar" style="justify-content:flex-end;margin-top:14px;margin-bottom:0"><div class="btn-row"><button type="button" class="btn btn-success" id="acm-submit-btn-bottom">Submit ✔</button><button type="button" class="btn btn-primary" id="acm-view-btn-bottom">View Memo ➜</button></div></div></div>`;
 
     bindRefImageSection(container, r);
     refreshToolbarStatus(container, r);
@@ -4494,6 +4661,12 @@
         }
         state.isDirty = true;
         setByPath(r, path, joined);
+        if (path === 'requestOfAction') {
+          const liveMe5 = getRecordMe5PulleyDetails(r);
+          if (liveMe5.length > 0) applyMe5PulleyDetailsToAcmRecord(r, liveMe5);
+          syncPartsRecordsForRequestAction(r);
+          updatePartsDom(container, r);
+        }
         saveRecords();
         refreshToolbarStatus(container, r);
         updateHighlights(container, r);
@@ -4691,6 +4864,54 @@
         r.conveyorItem = mapped;
         const convEl = container.querySelector('[data-path="conveyorItem"]');
         if(convEl) convEl.value = r.conveyorItem;
+
+        const liveMe5 = getRecordMe5PulleyDetails(r);
+        if (liveMe5.length > 0) applyMe5PulleyDetailsToAcmRecord(r, liveMe5);
+        syncPartsRecordsForRequestAction(r);
+        updatePartsDom(container, r);
+      }
+
+      if (path.startsWith('parts.') && !path.endsWith('.item') && hasRequestOfActionToChange(r)) {
+        const pIdx = parseInt(path.split('.')[1], 10);
+        if (!isNaN(pIdx) && r.parts && r.parts[pIdx]) {
+          const pr = r.parts[pIdx];
+          const hasCols = checkReq(pr.spec) || checkReq(pr.part) || checkReq(pr.qty) || checkReq(pr.dismantle) || checkReq(pr.sap);
+          const eqCode = formatEquipItemCode(r);
+          if (hasCols && eqCode && !checkReq(pr.item)) {
+            pr.item = eqCode;
+            const itemInp = container.querySelector(`[data-path="parts.${pIdx}.item"]`);
+            if (itemInp) itemInp.value = eqCode;
+          }
+        }
+      }
+
+      if (path === 'resultCat') {
+        const resBtnWrap = container.querySelector('#acm-res-btn-wrap');
+        const resBtnPill = container.querySelector('#acm-res-btn-pill');
+        const resBtnChk = container.querySelector('#acm-res-btn-chk');
+        const resDetailTa = container.querySelector('textarea[data-path="resultDetail"]');
+        const isTestedOk = newVal === 'testedOK';
+        if (resBtnWrap) resBtnWrap.classList.toggle('visible', isTestedOk);
+        if (!isTestedOk && hasBtnResultText(r.resultDetail)) {
+          r.resultDetail = toggleBtnInResultDetail(r.resultDetail, false);
+          if (resDetailTa) resDetailTa.value = r.resultDetail;
+        }
+        if (resDetailTa) {
+          resDetailTa.placeholder = isTestedOk
+            ? 'Tick Back to Normal (BTN) above or enter additional details...'
+            : 'Enter detail / status...';
+        }
+        const checkedNow = isTestedOk && hasBtnResultText(r.resultDetail);
+        if (resBtnChk) resBtnChk.checked = checkedNow;
+        if (resBtnPill) resBtnPill.classList.toggle('checked', checkedNow);
+      }
+
+      if (path === 'resultDetail' && r.resultCat === 'testedOK') {
+        const resBtnPill = container.querySelector('#acm-res-btn-pill');
+        const resBtnChk = container.querySelector('#acm-res-btn-chk');
+        const checkedNow = hasBtnResultText(r.resultDetail);
+        if (resBtnChk) resBtnChk.checked = checkedNow;
+        if (resBtnPill) resBtnPill.classList.toggle('checked', checkedNow);
       }
 
       // Live in-place refresh of History (Last 3 Changing Dates) when matching keys or date change
@@ -4701,6 +4922,22 @@
 
       saveRecords(); refreshToolbarStatus(container, r); updateHighlights(container, r);
     }));
+
+    // Result -> "Back to Normal (BTN)" quick checkbox handler (when Result Category = Tested OK)
+    const resBtnChkEl = container.querySelector('#acm-res-btn-chk');
+    if (resBtnChkEl) {
+      resBtnChkEl.addEventListener('change', () => {
+        state.isDirty = true;
+        r.resultDetail = toggleBtnInResultDetail(r.resultDetail, resBtnChkEl.checked);
+        const resDetailTa = container.querySelector('textarea[data-path="resultDetail"]');
+        const resBtnPill = container.querySelector('#acm-res-btn-pill');
+        if (resDetailTa) resDetailTa.value = r.resultDetail;
+        if (resBtnPill) resBtnPill.classList.toggle('checked', resBtnChkEl.checked);
+        saveRecords();
+        refreshToolbarStatus(container, r);
+        updateHighlights(container, r);
+      });
+    }
   }
 
   function setByPath(obj, path, value) { const parts = path.split('.'); let cur = obj; for (let i = 0; i < parts.length - 1; i++) { cur = cur[isFinite(parts[i]) ? Number(parts[i]) : parts[i]]; } cur[parts[parts.length - 1]] = value; }
@@ -4894,6 +5131,7 @@
     const r = getActive(); if(!r) { container.innerHTML = `<div class="table-panel"><div class="empty-state">No record selected. Go to <b>Memo Details</b> to create one.</div></div>`; return; }
     const me5DocPulleys = getRecordMe5PulleyDetails(r);
     if (me5DocPulleys.length > 0) applyMe5PulleyDetailsToAcmRecord(r, me5DocPulleys);
+    syncPartsRecordsForRequestAction(r);
     const LW = 470, RW = 258, options = state.records.filter(rec=>!rec.isDraft || String(rec.createdAt)===String(r.createdAt)).slice().sort((a,b)=>b.createdAt-a.createdAt).map(x => `<option value="${x.createdAt}" ${String(x.createdAt)===String(r.createdAt)?'selected':''}>${x.isDraft?'[Draft] ':(x.syncPending?'[Pending Sync] ':'')}BHS/ACM ${x.reportNo||'N/A'}</option>`).join('');
     let h_dd = r.dd||'', h_mm = r.mm||'', h_yy = r.yy||''; if(r.happeningDate){ const p=r.happeningDate.split('-'); if(p.length===3){h_yy=p[0].slice(-2);h_mm=p[1];h_dd=p[2]} }
     let a_dd = r.actDd||'', a_mm = r.actMm||'', a_yy = r.actYy||''; if(r.actionDate){ const p=r.actionDate.split('-'); if(p.length===3){a_yy=p[0].slice(-2);a_mm=p[1];a_dd=p[2]} }
@@ -4985,6 +5223,7 @@
     syncRecordTimesFromPhotos(r);
     const me5NewDocPulleys = getRecordMe5PulleyDetails(r);
     if (me5NewDocPulleys.length > 0) applyMe5PulleyDetailsToAcmRecord(r, me5NewDocPulleys);
+    syncPartsRecordsForRequestAction(r);
 
     const selectableRecs = state.records
       .filter(x => !x.isDraft || String(x.createdAt) === String(r.createdAt))
