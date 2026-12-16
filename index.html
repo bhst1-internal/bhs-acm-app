@@ -159,6 +159,16 @@
   #acm-root .ppm-jump-badge:hover{background:#2563eb;color:#ffffff;border-color:#1d4ed8;box-shadow:0 2px 6px rgba(37,99,235,.26);transform:translateY(-1px)}
   #acm-root .ppm-jump-badge.mini{padding:1px 6px;font-size:.6rem;border-radius:5px;margin-top:3px}
   #acm-root .ppm-jump-badge.doc-inline{padding:1px 6px;font-size:8.5px;border-radius:4px;vertical-align:middle;margin-left:5px}
+  #acm-root .me5-pulley-box{margin-top:8px;width:100%;background:#ffffff;border:1.5px solid #93c5fd;border-radius:8px;padding:8px 10px}
+  #acm-root .me5-pulley-box-title{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#1e3a8a;margin-bottom:5px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  #acm-root table.me5-pulley-tbl{width:100%;border-collapse:collapse;font-size:.72rem;background:#ffffff}
+  #acm-root table.me5-pulley-tbl th{background:#dbeafe;color:#1e3a8a;font-weight:800;font-size:.66rem;text-transform:uppercase;letter-spacing:.03em;padding:4px 6px;border:1px solid #93c5fd;text-align:center}
+  #acm-root table.me5-pulley-tbl td{padding:4px 6px;border:1px solid #cbd5e1;text-align:center;color:#0f172a;font-weight:700}
+  #acm-root table.me5-pulley-tbl td.me5-no-badge{background:#fef08a;color:#713f12;font-weight:900}
+  #acm-root .me5-dash-pill{display:inline-flex;align-items:center;gap:3px;margin-top:3px;padding:1px 6px;border-radius:5px;background:#fef08a;border:1px solid #eab308;color:#713f12;font-size:.62rem;font-weight:800;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;line-height:1.25}
+  #acm-root .nd-me5-tbl{width:100%;border-collapse:collapse;margin-top:4px}
+  #acm-root .nd-me5-tbl th{background:#e2e8f0;font-weight:800;font-size:8.3px;padding:2px 4px;border:1px solid #334155;text-align:center}
+  #acm-root .nd-me5-tbl td{font-size:8.6px;padding:2px 4px;border:1px solid #334155;text-align:center;font-weight:700}
   #acm-root .btn{border:none;padding:8px 14px;border-radius:8px;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;justify-content:center;gap:5px;line-height:1.2}
   #acm-root .btn:disabled{opacity:.65;cursor:not-allowed}
   #acm-root .btn-sm{padding:5px 10px;font-size:.74rem;border-radius:7px}
@@ -1358,6 +1368,291 @@
     return prefix + String(max + 1).padStart(3, '0');
   }
 
+  // ==================== BHS-ME5 CHECKSHEET PULLEY / ROLLER PART MATRIX REGISTRY ====================
+  const ME5_PARTS_NN1_2 = [
+    { letters: ['A','L','O','a'],         part1: '2957-624-01', part2: '',            dimA: '900',  dimB: '760',  shaft: 'B' },
+    { letters: ['I','K','S','T','V'],     part1: '2957-630-02', part2: '',            dimA: '1032', dimB: '950',  shaft: 'A' },
+    { letters: ['F','H','J','R','U','W'], part1: '2957-630-01', part2: '2957-626-01', dimA: '1026', dimB: '950',  shaft: 'A' },
+    { letters: ['M'],                     part1: '2957-692-02', part2: '',            dimA: '1270', dimB: '950',  shaft: 'd' },
+    { letters: ['N','P'],                 part1: '2957-662-01', part2: '',            dimA: '1026', dimB: '950',  shaft: 'A' },
+    { letters: ['B','D','X','Z'],         part1: '2957-631-01', part2: '',            dimA: '1000', dimB: '950',  shaft: 'C' },
+    { letters: ['C','Y'],                 part1: '2957-654-01', part2: '',            dimA: '1026', dimB: '950',  shaft: 'A' },
+    { letters: ['E','Q','A1','Z1'],       part1: '2957-611-01', part2: '',            dimA: '1000', dimB: '950',  shaft: 'C' },
+    { letters: ['G'],                     part1: '2957-692-01', part2: '',            dimA: '1000', dimB: '950',  shaft: 'A' }
+  ];
+  const ME5_PARTS_NN3_4_6 = [
+    { letters: ['A','E','G','T'],         part1: '2957-624-01', part2: '',            dimA: '900',  dimB: '760',  shaft: 'B' },
+    { letters: ['H','K','M','Q'],         part1: '2957-630-02', part2: '',            dimA: '1032', dimB: '950',  shaft: 'A' },
+    { letters: ['C','I','L','N','P'],     part1: '2957-630-01', part2: '2957-626-01', dimA: '1026', dimB: '950',  shaft: 'A' },
+    { letters: ['F'],                     part1: '2957-692-02', part2: '',            dimA: '1270', dimB: '950',  shaft: 'D' },
+    { letters: ['R'],                     part1: '2957-662-01', part2: '',            dimA: '1026', dimB: '950',  shaft: 'A' },
+    { letters: ['B'],                     part1: '2957-631-01', part2: '',            dimA: '1000', dimB: '950',  shaft: 'C' },
+    { letters: ['J','O','A1','T1'],       part1: '2957-611-01', part2: '',            dimA: '1000', dimB: '950',  shaft: 'C' },
+    { letters: ['D'],                     part1: '2957-692-01', part2: '',            dimA: '1000', dimB: '950',  shaft: 'A' },
+    { letters: ['S','R1'],                part1: '2957-615-01', part2: '2957-616-01', dimA: '1000', dimB: '950',  shaft: 'C' }
+  ];
+  const ME5_PARTS_NN5 = [
+    { letters: ['A','E','G','T'],         part1: '2957-624-01', part2: '',            dimA: '900',  dimB: '760',  shaft: 'B' },
+    { letters: ['H','K','M','Q'],         part1: '2957-630-02', part2: '',            dimA: '1032', dimB: '950',  shaft: 'A' },
+    { letters: ['C','I','L','N','P'],     part1: '2957-630-01', part2: '2957-626-01', dimA: '1026', dimB: '950',  shaft: 'A' },
+    { letters: ['F'],                     part1: '2957-692-02', part2: '',            dimA: '1270', dimB: '950',  shaft: 'D' },
+    { letters: ['R'],                     part1: '2957-662-01', part2: '',            dimA: '1026', dimB: '950',  shaft: 'A' },
+    { letters: ['D'],                     part1: '2957-692-01', part2: '',            dimA: '1000', dimB: '950',  shaft: 'A' },
+    { letters: ['S','R1'],                part1: '2957-615-01', part2: '',            dimA: '1000', dimB: '950',  shaft: 'C' }
+  ];
+  const ME5_PARTS_NN7_8 = [
+    { letters: ['A','K','M','Q'],         part1: '2957-624-01', part2: '',            dimA: '900',  dimB: '760',  shaft: 'B' },
+    { letters: ['D','H','J'],             part1: '2957-630-02', part2: '',            dimA: '1032', dimB: '950',  shaft: 'A' },
+    { letters: ['E','G','I','P'],         part1: '2957-630-01', part2: '2957-626-01', dimA: '1026', dimB: '950',  shaft: 'A' },
+    { letters: ['L'],                     part1: '2957-692-02', part2: '',            dimA: '1270', dimB: '950',  shaft: 'D' },
+    { letters: ['C'],                     part1: '2957-662-01', part2: '',            dimA: '1026', dimB: '950',  shaft: 'A' },
+    { letters: ['O'],                     part1: '2957-631-01', part2: '',            dimA: '1000', dimB: '950',  shaft: 'C' },
+    { letters: ['F','A1','Q1'],           part1: '2957-611-01', part2: '',            dimA: '1000', dimB: '950',  shaft: 'C' },
+    { letters: ['N'],                     part1: '2957-692-01', part2: '',            dimA: '1000', dimB: '950',  shaft: 'A' },
+    { letters: ['B','C1'],                part1: '2957-615-01', part2: '2957-616-01', dimA: '1000', dimB: '950',  shaft: 'C' }
+  ];
+  const ME5_PARTS_ON1 = [
+    { letters: ['A','L','O','a'],         part1: '2957-624-11', part2: '',            dimA: '900',  dimB: '960',  shaft: 'B' },
+    { letters: ['A','O','R','a'],         part1: '2957-624-11', part2: '',            dimA: '1100', dimB: '960',  shaft: 'B' },
+    { letters: ['E','L','N','T','V'],     part1: '2957-630-12', part2: '',            dimA: '1232', dimB: '1150', shaft: 'A' },
+    { letters: ['F','J','K','M','U','W'], part1: '2957-630-11', part2: '2957-626-11', dimA: '1226', dimB: '1150', shaft: 'A' },
+    { letters: ['P'],                     part1: '2957-692-12', part2: '',            dimA: '1450', dimB: '1150', shaft: 'D' },
+    { letters: ['Q','S'],                 part1: '2957-662-11', part2: '',            dimA: '1226', dimB: '1150', shaft: 'A' },
+    { letters: ['B','D','X','Z','I'],     part1: '2957-631-11', part2: '',            dimA: '1200', dimB: '1150', shaft: 'C' },
+    { letters: ['C','Y'],                 part1: '2957-654-11', part2: '',            dimA: '1226', dimB: '1150', shaft: 'A' }
+  ];
+  const ME5_PARTS_ON2 = [
+    { letters: ['A','L','O','a'],         part1: '2957-624-11', part2: '',            dimA: '900',  dimB: '960',  shaft: 'B' },
+    { letters: ['I','K','Q','S','W'],     part1: '2957-630-12', part2: '',            dimA: '1232', dimB: '1150', shaft: 'A' },
+    { letters: ['F','H','J','R','T','V'], part1: '2957-630-11', part2: '2957-626-11', dimA: '1226', dimB: '1150', shaft: 'A' },
+    { letters: ['M'],                     part1: '2957-692-12', part2: '',            dimA: '1470', dimB: '1150', shaft: 'D' },
+    { letters: ['N','P'],                 part1: '2957-662-11', part2: '',            dimA: '1226', dimB: '1150', shaft: 'A' },
+    { letters: ['B','D','X','Z'],         part1: '2957-631-11', part2: '',            dimA: '1200', dimB: '1150', shaft: 'C' },
+    { letters: ['C','Y'],                 part1: '2957-654-11', part2: '',            dimA: '1226', dimB: '1150', shaft: 'A' },
+    { letters: ['E','U','A1','Z1'],       part1: '2957-611-11', part2: '',            dimA: '1200', dimB: '1150', shaft: 'C' },
+    { letters: ['G'],                     part1: '2957-692-11', part2: '',            dimA: '1200', dimB: '1150', shaft: 'A' }
+  ];
+
+  const ME5_PARTS_BY_LINE = {
+    NN1: ME5_PARTS_NN1_2, NN2: ME5_PARTS_NN1_2,
+    NN3: ME5_PARTS_NN3_4_6, NN4: ME5_PARTS_NN3_4_6, NN5: ME5_PARTS_NN5, NN6: ME5_PARTS_NN3_4_6,
+    NN7: ME5_PARTS_NN7_8, NN8: ME5_PARTS_NN7_8,
+    ON1: ME5_PARTS_ON1, ON2: ME5_PARTS_ON2
+  };
+  // ON1 conveyor rows where Pulley R is active without L -> uses 1100 x 960 row for A/O/R/a
+  const ON1_R_ONLY_EQUIP = new Set(['16','17','21','21H','23','23H','30','30H','40','40H','42','43']);
+
+  function normalizeMe5LineKey(lineCode) {
+    const clean = String(lineCode || '').trim().toUpperCase().replace(/\s*-\s*/g, '');
+    const m = clean.match(/^(NN|ON)0*(\d+)$/);
+    return m ? `${m[1]}${m[2]}` : clean;
+  }
+
+  function lookupMe5PulleyMatrixRow(lineCode, equipNo, rawLetter) {
+    const ln = normalizeMe5LineKey(lineCode);
+    const table = ME5_PARTS_BY_LINE[ln];
+    if (!table || !rawLetter) return null;
+    const tok = String(rawLetter).trim();
+    // Case-exact match first (distinguishes 'A' vs lowercase 'a'), then case-insensitive fallback
+    let matches = table.filter(pr => pr.letters.includes(tok));
+    if (!matches.length) {
+      matches = table.filter(pr => pr.letters.some(l => l.toUpperCase() === tok.toUpperCase()));
+    }
+    if (!matches.length) return null;
+    let chosen = matches[0];
+    if (matches.length > 1 && ln === 'ON1') {
+      const noUp = String(equipNo || '').trim().toUpperCase().replace(/^0+(\d)/, '$1');
+      const preferR = ON1_R_ONLY_EQUIP.has(noUp) || tok.toUpperCase() === 'R';
+      chosen = matches.find(m => preferR ? m.letters.includes('R') : m.letters.includes('L')) || matches[0];
+    }
+    const exactLetter = chosen.letters.find(l => l === tok) || chosen.letters.find(l => l.toUpperCase() === tok.toUpperCase()) || tok;
+    const partsNo = [chosen.part1, chosen.part2].filter(Boolean).join(' / ');
+    return {
+      no: exactLetter,
+      part1: chosen.part1 || '',
+      part2: chosen.part2 || '',
+      partsNo,
+      dimA: chosen.dimA || '',
+      dimB: chosen.dimB || '',
+      shaft: chosen.shaft || ''
+    };
+  }
+
+  function parsePulleyEntriesFromText(txt) {
+    const out = [];
+    const add = (letter, temp = '') => {
+      const k = String(letter || '').trim();
+      if (!k) return;
+      const existing = out.find(x => x.letter === k || (x.letter.toUpperCase() === k.toUpperCase() && k !== 'a' && x.letter !== 'a'));
+      if (!existing) out.push({ letter: k, temp: String(temp || '').trim() });
+      else if (!existing.temp && temp) existing.temp = String(temp).trim();
+    };
+    const s = String(txt || '');
+    // Pattern 1: "PULLEY M (52.5°C) & A1 (51.0°C) HOT"
+    const hotBlock = s.match(/PULLEY\s+([A-Za-z0-9()\s.&°C-]+?)\s+HOT\b/i);
+    if (hotBlock && hotBlock[1]) {
+      const re1 = /\b([A-Za-z]\d?)\s*(?:\(\s*(\d+(?:\.\d+)?)\s*°?C?\s*\))?/g;
+      let m;
+      while ((m = re1.exec(hotBlock[1])) !== null) {
+        if (!/^(C|AND)$/i.test(m[1])) add(m[1], m[2] || '');
+      }
+    }
+    // Pattern 2: "Pulley Temp >= 50°C (M: 52.5°C, A1: 51.0°C)"
+    const tempParen = s.match(/PULLEY\s+TEMP[^()]*\(([^)]+)\)/i);
+    if (tempParen && tempParen[1]) {
+      tempParen[1].split(',').forEach(seg => {
+        const m = seg.trim().match(/^([A-Za-z]\d?)\s*:\s*(\d+(?:\.\d+)?)?/);
+        if (m) add(m[1], m[2] || '');
+      });
+    }
+    // Pattern 3: "Replaced Pulley M (...)" or "[ME5 PULLEY NO. M | ...]"
+    const tagRe = /(?:\bPULLEY\s+NO\.?\s*|Replaced\s+Pulley\s+)([A-Za-z]\d?)\b/gi;
+    let tm;
+    while ((tm = tagRe.exec(s)) !== null) {
+      add(tm[1], '');
+    }
+    return out;
+  }
+
+  function resolveMe5PulleyDetailsForData(opts = {}) {
+    const lineCode = normalizeMe5LineKey(opts.lineEquipment || '');
+    if (!ME5_PARTS_BY_LINE[lineCode]) return [];
+    const sopUp = String(opts.sopNo || '').trim().toUpperCase().replace(/\s*-\s*/g, '-');
+    const ppmRepUp = String(opts.ppmReportNo || '').trim().toUpperCase();
+    const equipNo = String(opts.equipNo || '').trim();
+    const normEq = normPpmEquipNo(equipNo);
+
+    // 1. Direct structured pulleyDetails from PPM handoff payload if present
+    if (Array.isArray(opts.pulleyDetails) && opts.pulleyDetails.length > 0) {
+      return opts.pulleyDetails.map(d => ({
+        no: d.no || d.letter || '',
+        temp: d.temp || '',
+        partsNo: d.partsNo || [d.part1, d.part2].filter(Boolean).join(' / '),
+        dimA: d.dimA || '',
+        dimB: d.dimB || '',
+        shaft: d.shaft || ''
+      })).filter(d => d.no && d.partsNo);
+    }
+
+    const rawEntries = [];
+    const pushEntry = (letter, temp = '') => {
+      if (!letter) return;
+      if (!rawEntries.some(e => e.letter === letter)) rawEntries.push({ letter, temp });
+    };
+
+    // 2. Check same-origin PPM localStorage ('ppm-records-v1') for exact BHS-ME5 unit pulleyTemps / btnReplacePulleys
+    let confirmedMe5 = sopUp === 'BHS-ME5';
+    try {
+      if (ppmRepUp && window.localStorage) {
+        const rawPpm = window.localStorage.getItem('ppm-records-v1');
+        if (rawPpm) {
+          const ppmList = JSON.parse(rawPpm);
+          if (Array.isArray(ppmList)) {
+            const pr = ppmList.find(x => x && String(x.reportNo || '').trim().toUpperCase() === ppmRepUp);
+            if (pr) {
+              const prSop = String(pr.sopNo || pr.notificationNo || '').trim().toUpperCase().replace(/\s*-\s*/g, '-');
+              if (prSop === 'BHS-ME5') confirmedMe5 = true;
+              const uMatch = (pr.units || []).find(u => u && normPpmEquipNo(u.equipNo) === normEq);
+              if (uMatch) {
+                if (uMatch.pulleyTemps && typeof uMatch.pulleyTemps === 'object') {
+                  Object.entries(uMatch.pulleyTemps).forEach(([k, v]) => {
+                    const n = parseFloat(String(v || '').trim());
+                    if (!isNaN(n) && n >= 50) pushEntry(k, String(v).trim());
+                  });
+                }
+                String(uMatch.btnReplacePulleys || '').split(',').map(s => s.trim()).filter(Boolean).forEach(k => pushEntry(k, ''));
+                parsePulleyEntriesFromText(`${uMatch.ngRemarks || ''} ${uMatch.reasonDetail || ''}`).forEach(e => pushEntry(e.letter, e.temp));
+              }
+            }
+          }
+        }
+      }
+    } catch (_) {}
+
+    // 3. Also parse from handoff / ACM reasonDetail & ngRemarks text
+    const textPool = `${opts.ngRemarks || ''} ${opts.reasonDetail || ''}`;
+    const parsedFromText = parsePulleyEntriesFromText(textPool);
+    if (parsedFromText.length > 0 && (/PULLEY/i.test(textPool) || confirmedMe5)) {
+      confirmedMe5 = true;
+      parsedFromText.forEach(e => pushEntry(e.letter, e.temp));
+    }
+
+    if (!confirmedMe5 || !rawEntries.length) return [];
+
+    return rawEntries.map(e => {
+      const row = lookupMe5PulleyMatrixRow(lineCode, equipNo, e.letter);
+      if (!row) return null;
+      return { ...row, temp: e.temp || '' };
+    }).filter(Boolean);
+  }
+
+  function applyMe5PulleyDetailsToAcmRecord(rec, pulleyDetails) {
+    if (!rec || !Array.isArray(pulleyDetails) || !pulleyDetails.length) return false;
+    rec._me5PulleyDetails = pulleyDetails;
+    let changed = false;
+
+    // 1. Append Checksheet Part Matrix specification tag to reasonDetail if not already included
+    const curReason = String(rec.reasonDetail || '');
+    pulleyDetails.forEach(d => {
+      if (!curReason.includes(d.partsNo)) {
+        const specTag = `[ME5 PULLEY NO. ${d.no}${d.temp ? ' (' + d.temp + '°C)' : ''} — PARTS NO.: ${d.partsNo} | A: ${d.dimA} | B: ${d.dimB} | SHAFT TYPE: ${d.shaft}]`;
+        rec.reasonDetail = rec.reasonDetail ? `${rec.reasonDetail}, ${specTag}` : specTag;
+        changed = true;
+      }
+    });
+
+    // 2. Pre-fill ACM Parts Records (r.parts) when blank so Memo Details, Memo View & New Memo View carry all 5 matrix fields
+    rec.parts = ensureRows(rec.parts, 9, () => ({ item:'', spec:'', part:'', qty:'', dismantle:'', sap:'' }));
+    const hasAnyPartLogged = rec.parts.some(p => checkReq(p.item) || checkReq(p.spec) || checkReq(p.part) || checkReq(p.sap));
+    if (!hasAnyPartLogged) {
+      pulleyDetails.slice(0, 9).forEach((d, idx) => {
+        rec.parts[idx] = {
+          item: `PULLEY / ROLLER (NO. ${d.no})`,
+          spec: `A: ${d.dimA} | B: ${d.dimB} | SHAFT: ${d.shaft}`,
+          part: 'PULLEY',
+          qty: '1',
+          dismantle: d.temp ? `NG (${d.temp}°C)` : 'NG',
+          sap: d.partsNo
+        };
+      });
+      changed = true;
+    }
+    return changed;
+  }
+
+  function getRecordMe5PulleyDetails(rec) {
+    if (!rec || typeof rec !== 'object') return [];
+    if (Array.isArray(rec._me5PulleyDetails) && rec._me5PulleyDetails.length > 0) return rec._me5PulleyDetails;
+    const meta = findLinkedPpmMetaForAcm(rec);
+    return resolveMe5PulleyDetailsForData({
+      sopNo: (meta && meta.ppmSopNo) || rec._fromPpmSopNo || '',
+      ppmReportNo: (meta && meta.ppmReportNo) || extractLinkedPpmReportNo(rec),
+      lineEquipment: rec.lineEquipment || '',
+      equipNo: rec.equipNo || '',
+      reasonDetail: rec.reasonDetail || ''
+    });
+  }
+
+  function renderMe5PulleyMatrixHtml(pulleyDetails, forPrintDoc = false) {
+    if (!Array.isArray(pulleyDetails) || !pulleyDetails.length) return '';
+    if (forPrintDoc) {
+      return `<div style="margin-top:5px">
+        <div class="nd-notes-lbl" style="color:#1e3a8a">BHS-ME5 Checksheet Pulley / Roller Part Matrix:</div>
+        <table class="nd-me5-tbl">
+          <thead><tr><th style="width:14%">No.</th><th style="width:36%">Parts No.</th><th style="width:16%">A</th><th style="width:16%">B</th><th style="width:18%">Shaft Type</th></tr></thead>
+          <tbody>${pulleyDetails.map(d => `<tr><td>${escHtml(d.no)}${d.temp ? ` (${escHtml(d.temp)}°C)` : ''}</td><td class="mono-font">${escHtml(d.partsNo)}</td><td class="mono-font">${escHtml(d.dimA)}</td><td class="mono-font">${escHtml(d.dimB)}</td><td>${escHtml(d.shaft)}</td></tr>`).join('')}</tbody>
+        </table>
+      </div>`;
+    }
+    return `<div class="me5-pulley-box">
+      <div class="me5-pulley-box-title"><span>🔩 BHS-ME5 Checksheet — Pulley / Roller Part Matrix Specification</span><span>${pulleyDetails.length} Pulley Item${pulleyDetails.length === 1 ? '' : 's'}</span></div>
+      <table class="me5-pulley-tbl">
+        <thead><tr><th>No.</th><th>Parts No.</th><th>A</th><th>B</th><th>Shaft Type</th></tr></thead>
+        <tbody>${pulleyDetails.map(d => `<tr><td class="me5-no-badge mono-font">${escHtml(d.no)}${d.temp ? ` (${escHtml(d.temp)}°C)` : ''}</td><td class="mono-font">${escHtml(d.partsNo)}</td><td class="mono-font">${escHtml(d.dimA)}</td><td class="mono-font">${escHtml(d.dimB)}</td><td>${escHtml(d.shaft)}</td></tr>`).join('')}</tbody>
+      </table>
+    </div>`;
+  }
+
   async function ingestPpmHandoffPayload(payload) {
     if (!payload || payload.type !== 'BHS_PPM_TO_ACM_HANDOFF' || !Array.isArray(payload.items) || !payload.items.length) {
       return false;
@@ -1436,6 +1731,20 @@
       if (it.paramTemp) nr.paramTemp = String(it.paramTemp);
       if (it.paramCurrent) nr.paramCurrent = String(it.paramCurrent);
       if (it.paramVoltage) nr.paramVoltage = String(it.paramVoltage);
+
+      const me5PulleyDetails = resolveMe5PulleyDetailsForData({
+        sopNo: nr._fromPpmSopNo,
+        ppmReportNo: nr._fromPpmReportNo,
+        lineEquipment: nr.lineEquipment,
+        equipNo: nr.equipNo,
+        ngRemarks: it.ngRemarks || '',
+        reasonDetail: nr.reasonDetail,
+        pulleyDetails: it.pulleyDetails
+      });
+      if (me5PulleyDetails.length > 0) {
+        if (!nr.title || nr.title === 'CONVEYOR BELT') nr.title = 'PULLEY/ROLLER';
+        applyMe5PulleyDetailsToAcmRecord(nr, me5PulleyDetails);
+      }
 
       syncRecordTimesFromPhotos(nr);
       syncAutoHistory(nr, false);
@@ -1705,6 +2014,9 @@
     if (matched) {
       pendingPpmOpenRequest = null;
       // Upgrade Before image if streamed via postMessage onto a draft without Base64 photo
+      if (openReq.fallbackItem && Array.isArray(openReq.fallbackItem.pulleyDetails) && openReq.fallbackItem.pulleyDetails.length > 0) {
+        applyMe5PulleyDetailsToAcmRecord(matched, openReq.fallbackItem.pulleyDetails);
+      }
       if (matched.isDraft && openReq.fallbackItem && openReq.fallbackItem.beforeImage && (!matched.beforeImage || !String(matched.beforeImage).startsWith('data:image/'))) {
         matched.beforeImage = openReq.fallbackItem.beforeImage;
         if (openReq.fallbackItem.beforeImageDate) matched.beforeImageDate = openReq.fallbackItem.beforeImageDate;
@@ -2467,7 +2779,11 @@
       const ppmBadgeHtml = extractLinkedPpmReportNo(r)
         ? `<div>${renderPpmJumpBadgeHtml(r, 'mini', false)}</div>`
         : '';
-      return `<tr><td><button class="link-btn mono-font" data-act="open" data-id="${r.createdAt}" style="text-decoration:underline;padding:0;text-align:left;font-weight:700">${r.reportNo||'—'}</button>${ppmBadgeHtml}</td><td class="mono-font">${fmtDate(r)}</td><td>${r.title||'<span style="color:var(--line-dark)">Untitled</span>'}</td><td>${r.lineEquipment||'—'}</td><td style="white-space:nowrap">${r.equipNo||'—'}</td><td>${r.conveyorItem||'—'}</td><td>${catList.length?catList.join(', '):'—'}</td><td>${typeList.length?typeList.join(', '):'—'}</td><td>${urg}</td><td class="mono-font">${actDateStr}</td><td>${statusHtml}</td></tr>`;
+      const rowMe5Pulleys = getRecordMe5PulleyDetails(r);
+      const me5DashPillsHtml = rowMe5Pulleys.length > 0
+        ? `<div>${rowMe5Pulleys.map(d => `<span class="me5-dash-pill" title="BHS-ME5 Checksheet Matrix • Pulley No. ${escAttr(d.no)} | Parts No.: ${escAttr(d.partsNo)} | A: ${escAttr(d.dimA)} | B: ${escAttr(d.dimB)} | Shaft Type: ${escAttr(d.shaft)}">🔩 No.${escHtml(d.no)}: ${escHtml(d.partsNo)} (${escHtml(d.dimA)}×${escHtml(d.dimB)}, Shaft ${escHtml(d.shaft)})</span>`).join(' ')}</div>`
+        : '';
+      return `<tr><td><button class="link-btn mono-font" data-act="open" data-id="${r.createdAt}" style="text-decoration:underline;padding:0;text-align:left;font-weight:700">${r.reportNo||'—'}</button>${ppmBadgeHtml}</td><td class="mono-font">${fmtDate(r)}</td><td>${r.title||'<span style="color:var(--line-dark)">Untitled</span>'}${me5DashPillsHtml}</td><td>${r.lineEquipment||'—'}</td><td style="white-space:nowrap">${r.equipNo||'—'}</td><td>${r.conveyorItem||'—'}</td><td>${catList.length?catList.join(', '):'—'}</td><td>${typeList.length?typeList.join(', '):'—'}</td><td>${urg}</td><td class="mono-font">${actDateStr}</td><td>${statusHtml}</td></tr>`;
     }).join('');
     
     const tContainer = document.getElementById('dash-table-container');
@@ -2970,7 +3286,7 @@
     document.getElementById('dash-export-btn').addEventListener('click', () => {
       const filteredForExport = getFilteredDashboardRecords().sort((a,b)=>b.createdAt-a.createdAt);
       if(filteredForExport.length === 0) return showModal("Export Failed", "No records to export based on current filters.", "alert", true);
-      const csvRows = [['Report No.', 'Date Issued', 'Title', 'Line/Equipment', 'No.', 'Conveyor/Item', 'Category', 'Type', 'Urgency', 'Date Completed', 'Status']];
+      const csvRows = [['Report No.', 'Date Issued', 'Title', 'Line/Equipment', 'No.', 'Conveyor/Item', 'Category', 'Type', 'Urgency', 'Date Completed', 'Status', 'Pulley/Roller Matrix (No. | Parts No. | A | B | Shaft Type)']];
       filteredForExport.forEach(r => {
         const st = getStatus(r), urg = URGENCY[r.urgency] || '';
         let catList = []; if(r.cat1) Object.keys(CATS).forEach(k => { if(r.cat1[k]) catList.push(CATS[k]); });
@@ -2980,7 +3296,8 @@
         if (r.actionDate) { const p = String(r.actionDate).substring(0, 10).split('-'); if (p.length === 3) actDateStr = `${p[2]}/${p[1]}/${p[0].slice(-2)}`; } 
         else if (r.actDd || r.actMm || r.actYy) { actDateStr = `${(r.actDd||'--').padStart(2,'0')}/${(r.actMm||'--').padStart(2,'0')}/${r.actYy||'--'}`; }
         
-        csvRows.push([ `"${r.reportNo||''}"`, `"${fmtDate(r)}"`, `"${(r.title||'').replace(/"/g,'""')}"`, `"${r.lineEquipment||''}"`, `"${r.equipNo||''}"`, `"${(r.conveyorItem||'').replace(/"/g,'""')}"`, `"${catList.join(', ')}"`, `"${typeList.join(', ')}"`, `"${urg}"`, `"${actDateStr}"`, `"${st==='done'?'Completed':st==='progress'?'In progress':'Open'}"` ]);
+        const me5CsvStr = getRecordMe5PulleyDetails(r).map(d => `No.${d.no}: ${d.partsNo} (A:${d.dimA}, B:${d.dimB}, Shaft:${d.shaft})`).join(' ; ');
+        csvRows.push([ `"${r.reportNo||''}"`, `"${fmtDate(r)}"`, `"${(r.title||'').replace(/"/g,'""')}"`, `"${r.lineEquipment||''}"`, `"${r.equipNo||''}"`, `"${(r.conveyorItem||'').replace(/"/g,'""')}"`, `"${catList.join(', ')}"`, `"${typeList.join(', ')}"`, `"${urg}"`, `"${actDateStr}"`, `"${st==='done'?'Completed':st==='progress'?'In progress':'Open'}"`, `"${me5CsvStr.replace(/"/g,'""')}"` ]);
       });
       const link = document.createElement("a"); link.href = URL.createObjectURL(new Blob(["\uFEFF" + csvRows.map(e=>e.join(",")).join("\n")], {type:'text/csv;charset=utf-8;'})); link.download = "Filtered_Maintenance_Memos.csv"; document.body.appendChild(link); link.click(); document.body.removeChild(link);
     });
@@ -4025,11 +4342,15 @@
     if(currentLine) { noOptions.push('OTHERS'); noOptions.push('CART'); }
     const isNewDraft = Boolean(r.isDraft);
     const postFindingsStyle = isNewDraft ? 'style="display:none"' : '';
+    const me5PulleyList = getRecordMe5PulleyDetails(r);
+    if (me5PulleyList.length > 0) applyMe5PulleyDetailsToAcmRecord(r, me5PulleyList);
+    const hasPrefilledParts = (r.parts || []).some(p => checkReq(p.item) || checkReq(p.spec) || checkReq(p.sap));
+    const partsSecStyle = (isNewDraft && !hasPrefilledParts) ? 'style="display:none"' : '';
     const linkedPpmMeta = findLinkedPpmMetaForAcm(r);
     const ppmLinkedBannerHtml = linkedPpmMeta
-      ? `<div class="ppm-handoff-banner"><div><b>🔗 Linked to PPM Inspection</b> — Originated from ${renderPpmJumpBadgeHtml(r)}${linkedPpmMeta.ppmSopNo ? ` (${escHtml(linkedPpmMeta.ppmSopNo)})` : ''}${r._fromPpmNgItems ? ` • NG Item(s): <b>${escHtml(r._fromPpmNgItems)}</b>` : ''}.${r.isDraft ? ' Review the pre-filled details &amp; "Before" photo and click <b>Submit ✔</b>.' : ''}</div>${renderPpmJumpBadgeHtml(r)}</div>`
-      : '';
-    container.innerHTML = `<div class="form-shell">${ppmLinkedBannerHtml}<div class="form-toolbar"><div class="rec-select"><span style="font-weight:700">Report No.:</span><select class="recpick" id="acm-recpick">${options}</select><div class="toolbar-status-box" id="acm-toolbar-status"></div></div><div class="btn-row"><button type="button" class="btn btn-ghost" id="acm-new-btn">✚ Add New Memo</button><button type="button" class="btn btn-danger" id="acm-del-btn">Delete ✘</button><button type="button" class="btn btn-success" id="acm-submit-btn">Submit ✔</button><button type="button" class="btn btn-primary" id="acm-view-btn">View Memo ➜</button></div></div><div class="sec"><div class="sec-title">Notification &amp; Work Order</div><div class="grid g5">${field('Notification No.','notificationNo',r.notificationNo)}${field('Work Order No.','workOrderNo',r.workOrderNo)}${selectField('Maintenance Type','maintenanceType',r.maintenanceType,['Breakdown','Corrective','Preventive'])}${field('Report No. (BHS/ACM)','reportNo',r.reportNo,'text','readonly style="background:var(--line);cursor:not-allowed"')}${field('Time of Happening','timeOfHappening',r.timeOfHappening,'time','readonly class="locked-field" tabindex="-1"')}</div><div class="grid g4" style="margin-top:10px">${field('Date','happeningDate',r.happeningDate,'date','readonly class="locked-field" tabindex="-1"')}${selectField('Issued By','issuedBy',r.issuedBy,ISSUED_BY_NAMES)}${groupField('Group','issuedGroup',igBase,igVendor)}${field('Checked (TA/ST)','checkedBy',r.checkedBy)}</div></div><div class="sec"><div class="sec-title">Title &amp; Equipment</div><div class="grid g2">${searchableSelectField('Title', 'title', r.title, TITLE_OPTIONS, 'title-list')}${field('Conveyor/Item','conveyorItem',r.conveyorItem,'text','readonly style="background:var(--line);cursor:not-allowed"')}</div><div class="grid g2" style="margin-top:10px">${searchableSelectField('Line/Equipment','lineEquipment',r.lineEquipment,Object.keys(EQUIP_DB).sort(),'line-list')}${searchableSelectField('No.','equipNo',r.equipNo,noOptions,'no-list')}</div></div>${renderRefImageSectionHtml(r)}<div class="sec" id="sec-category"><div class="sec-title">Category &amp; Type of Error</div><div class="check-row">${Object.entries(CATS).map(([k,l])=>checkbox(l,(r.cat1||{})[k],'cat1.'+k)).join('')}</div><div class="check-row" style="margin-top:8px">${Object.entries(CATS2).map(([k,l])=>checkbox(l,(r.cat2||{})[k],'cat2.'+k)).join('')}</div></div><div class="sec" id="sec-urgency"><div class="sec-title">Degree of Urgency</div><div class="radio-row">${Object.entries(URGENCY).map(([k,l])=>radio('urgency',l,k,r.urgency===k,'urgency')).join('')}</div></div><div class="sec" id="sec-reason-detail"><div class="sec-title">Reason / Detail</div>${reasonDetailField('Select reason / detail (optional prefix appears in front in ALL CAPS)', r.reasonDetail)}</div><div class="sec collapsible-sec collapsed" id="sec-monitoring" ${postFindingsStyle}><div class="sec-collapse-head" role="button" tabindex="0" aria-expanded="false"><div class="sec-collapse-left"><div class="sec-title">Monitoring Status (Progress)</div><span class="sec-optional-tag">Optional</span></div><span class="sec-collapse-chev">▾</span></div><div class="sec-collapse-body"><div class="table-scroll"><table class="editrows"><thead><tr><th>Insp. Date</th><th>By</th><th>Result</th><th>Insp. Date</th><th>By</th><th>Result</th></tr></thead><tbody>${(r.monitoring||[]).map((m,i)=>`<tr><td><input type="date" data-path="monitoring.${i}.d1" value="${m.d1||''}"/></td><td><input type="text" data-path="monitoring.${i}.b1" value="${escAttr(m.b1)}"/></td><td><input type="text" data-path="monitoring.${i}.r1" value="${escAttr(m.r1)}"/></td><td><input type="date" data-path="monitoring.${i}.d2" value="${m.d2||''}"/></td><td><input type="text" data-path="monitoring.${i}.b2" value="${escAttr(m.b2)}"/></td><td><input type="text" data-path="monitoring.${i}.r2" value="${escAttr(m.r2)}"/></td></tr>`).join('')}</tbody></table></div></div></div><div class="sec collapsible-sec collapsed" id="sec-spare-part" ${postFindingsStyle}><div class="sec-collapse-head" role="button" tabindex="0" aria-expanded="false"><div class="sec-collapse-left"><div class="sec-title">Spare Part Status</div><span class="sec-optional-tag">Optional</span></div><span class="sec-collapse-chev">▾</span></div><div class="sec-collapse-body"><div class="hint" style="font-size:.65rem;color:var(--text-sec);margin-bottom:6px">Row 1</div><div class="grid g5">${field('Stock:','spStock',r.spStock)}${field('Stock Qty','spStockQty',r.spStockQty)}${field('Stock: Critical','spStockCritical',r.spStockCritical)}${field('Checked by','spCheckedBy',r.spCheckedBy)}${field('Qty','spQty',r.spQty)}</div><div class="hint" style="font-size:.65rem;color:var(--text-sec);margin:10px 0 6px">Row 2</div><div class="grid g5">${field('Location','spLocation',r.spLocation)}${field('Check by','spCheckBy',r.spCheckBy)}${field('Request date','spRequestDate',r.spRequestDate,'date')}${field('Delivery date','spDeliveryDate',r.spDeliveryDate,'date')}${field('Location (2)','spLocation2',r.spLocation2)}</div></div></div><div class="sec" id="sec-request-action"><div class="sec-title">Request of Action</div>${multiSelectField('Request of action','requestOfAction',r.requestOfAction,REQUEST_ACTION_OPTIONS,false,'Select request of action...','Search action...',true)}</div><div class="sec" id="sec-history" style="${historySyncInfo.matchedCount > 0 ? '' : 'display:none'}"><div class="sec-header"><div class="sec-title">History (Last 3 Changing Dates)</div><button type="button" class="btn btn-ghost btn-sm" id="acm-history-refresh-btn" title="Re-populate from previous records matching Title, Line/Equipment, and No.">↻ Refresh from Records</button></div><div id="acm-history-hint" class="history-hint ${historySyncInfo.matchedCount > 0 ? 'has-matches' : ''}">${esc(getHistoryHintText(historySyncInfo))}</div><div class="table-scroll compact-scroll"><table class="editrows"><thead><tr><th>#</th><th style="width:155px">Date</th><th>Remark</th></tr></thead><tbody>${(r.history||[]).map((h,i)=>`<tr><td style="width:30px">${i+1})</td><td><input type="date" data-path="history.${i}.date" value="${escAttr(h.date)}"/></td><td><input type="text" data-path="history.${i}.remark" value="${escAttr(h.remark)}" placeholder="Auto-filled from previous matching memos or enter manually..."/></td></tr>`).join('')}</tbody></table></div></div><div class="sec" id="sec-action" ${postFindingsStyle}><div class="sec-title">Action</div><div class="grid g3">${field('Date','actionDate',r.actionDate,'date','readonly class="locked-field" tabindex="-1"')}${multiSelectField('Done By','actDoneBy',r.actDoneBy,TECH_NAMES)}${groupField('Group','actGroup',agBase,agVendor)}</div><div class="grid g2" style="margin-top:10px">${field('Start time','actStartTime',r.actStartTime,'time')}${field('End time','actEndTime',r.actEndTime,'time','readonly class="locked-field" tabindex="-1"')}</div><div style="margin-top:10px"><div class="f-wrap"><span>Category</span><div class="radio-row">${Object.entries(ACTION_CAT).map(([k,l])=>radio('actionCat',l,k,r.actionCat===k,'actionCat')).join('')}</div></div></div><div style="margin-top:10px">${field('Detail','actionDetail',r.actionDetail,'textarea')}</div></div><div class="sec" id="sec-result" ${postFindingsStyle}><div class="sec-title">Result</div><div class="radio-row">${Object.entries(RESULT_CAT).map(([k,l])=>radio('resultCat',l,k,r.resultCat===k,'resultCat')).join('')}</div><div class="grid g4" style="margin-top:10px">${field('Speed (m/min)','paramSpeed',r.paramSpeed)}${field('Temp (°C)','paramTemp',r.paramTemp)}${field('Current (A)','paramCurrent',r.paramCurrent)}${field('Voltage (V)','paramVoltage',r.paramVoltage)}</div><div style="margin-top:10px">${field('Detail / Status','resultDetail',r.resultDetail,'textarea')}</div></div><div class="sec" id="sec-parts" ${postFindingsStyle}><div class="sec-title">Parts Records</div><div class="table-scroll"><table class="editrows"><thead><tr><th>No.</th><th>Item/Equipment name</th><th>Specification</th><th>Part</th><th>Qty</th><th>Dismantle part status</th><th>SAP No / Others</th></tr></thead><tbody>${(r.parts||[]).map((p,i)=>`<tr><td style="width:30px">${i+1}</td><td><input type="text" data-path="parts.${i}.item" value="${escAttr(p.item)}"/></td><td><input type="text" data-path="parts.${i}.spec" value="${escAttr(p.spec)}"/></td><td><input type="text" data-path="parts.${i}.part" value="${escAttr(p.part)}"/></td><td><input type="text" data-path="parts.${i}.qty" value="${escAttr(p.qty)}"/></td><td><input type="text" data-path="parts.${i}.dismantle" value="${escAttr(p.dismantle)}"/></td><td><input type="text" data-path="parts.${i}.sap" value="${escAttr(p.sap)}"/></td></tr>`).join('')}</tbody></table></div></div><div class="sec" id="sec-checklist" ${postFindingsStyle}><div class="sec-title">Completion Checklist</div><div class="check-row">${checkbox('Create Notification',(r.flags||{}).createNotification,'flags.createNotification')}${checkbox('Create Work Order',(r.flags||{}).createWorkOrder,'flags.createWorkOrder')}${checkbox('Release Work Order',(r.flags||{}).releaseWorkOrder,'flags.releaseWorkOrder')}${checkbox('GMPS',(r.flags||{}).gmps,'flags.gmps')}</div><div class="check-row" style="margin-top:8px">${checkbox('Time Confirmation',(r.flags||{}).timeConfirmation,'flags.timeConfirmation')}${checkbox('TECO',(r.flags||{}).teco,'flags.teco')}${checkbox('Business Completion',(r.flags||{}).businessCompletion,'flags.businessCompletion')}</div></div><div class="sec" id="sec-signoff" ${postFindingsStyle}><div class="sec-title">Sign-off</div><div class="grid g3">${multiSelectField('Done By (TECH)','doneByName',r.doneByName,TECH_NAMES,true)}${selectField('Check By (TO)','checkByName',r.checkByName,TO_NAMES)}${selectField('Confirmed By (TE/E/SE)','confirmedByName',r.confirmedByName,CONF_NAMES)}</div></div><div class="form-toolbar" style="justify-content:flex-end;margin-top:14px;margin-bottom:0"><div class="btn-row"><button type="button" class="btn btn-success" id="acm-submit-btn-bottom">Submit ✔</button><button type="button" class="btn btn-primary" id="acm-view-btn-bottom">View Memo ➜</button></div></div></div>`;
+      ? `<div class="ppm-handoff-banner"><div style="flex:1;min-width:240px"><div><b>🔗 Linked to PPM Inspection</b> — Originated from ${renderPpmJumpBadgeHtml(r)}${linkedPpmMeta.ppmSopNo ? ` (${escHtml(linkedPpmMeta.ppmSopNo)})` : ''}${r._fromPpmNgItems ? ` • NG Item(s): <b>${escHtml(r._fromPpmNgItems)}</b>` : ''}.${r.isDraft ? ' Review the pre-filled details &amp; "Before" photo and click <b>Submit ✔</b>.' : ''}</div>${renderMe5PulleyMatrixHtml(me5PulleyList, false)}</div>${renderPpmJumpBadgeHtml(r)}</div>`
+      : (me5PulleyList.length > 0 ? `<div class="ppm-handoff-banner"><div style="flex:1;min-width:240px">${renderMe5PulleyMatrixHtml(me5PulleyList, false)}</div></div>` : '');
+    container.innerHTML = `<div class="form-shell">${ppmLinkedBannerHtml}<div class="form-toolbar"><div class="rec-select"><span style="font-weight:700">Report No.:</span><select class="recpick" id="acm-recpick">${options}</select><div class="toolbar-status-box" id="acm-toolbar-status"></div></div><div class="btn-row"><button type="button" class="btn btn-ghost" id="acm-new-btn">✚ Add New Memo</button><button type="button" class="btn btn-danger" id="acm-del-btn">Delete ✘</button><button type="button" class="btn btn-success" id="acm-submit-btn">Submit ✔</button><button type="button" class="btn btn-primary" id="acm-view-btn">View Memo ➜</button></div></div><div class="sec"><div class="sec-title">Notification &amp; Work Order</div><div class="grid g5">${field('Notification No.','notificationNo',r.notificationNo)}${field('Work Order No.','workOrderNo',r.workOrderNo)}${selectField('Maintenance Type','maintenanceType',r.maintenanceType,['Breakdown','Corrective','Preventive'])}${field('Report No. (BHS/ACM)','reportNo',r.reportNo,'text','readonly style="background:var(--line);cursor:not-allowed"')}${field('Time of Happening','timeOfHappening',r.timeOfHappening,'time','readonly class="locked-field" tabindex="-1"')}</div><div class="grid g4" style="margin-top:10px">${field('Date','happeningDate',r.happeningDate,'date','readonly class="locked-field" tabindex="-1"')}${selectField('Issued By','issuedBy',r.issuedBy,ISSUED_BY_NAMES)}${groupField('Group','issuedGroup',igBase,igVendor)}${field('Checked (TA/ST)','checkedBy',r.checkedBy)}</div></div><div class="sec"><div class="sec-title">Title &amp; Equipment</div><div class="grid g2">${searchableSelectField('Title', 'title', r.title, TITLE_OPTIONS, 'title-list')}${field('Conveyor/Item','conveyorItem',r.conveyorItem,'text','readonly style="background:var(--line);cursor:not-allowed"')}</div><div class="grid g2" style="margin-top:10px">${searchableSelectField('Line/Equipment','lineEquipment',r.lineEquipment,Object.keys(EQUIP_DB).sort(),'line-list')}${searchableSelectField('No.','equipNo',r.equipNo,noOptions,'no-list')}</div></div>${renderRefImageSectionHtml(r)}<div class="sec" id="sec-category"><div class="sec-title">Category &amp; Type of Error</div><div class="check-row">${Object.entries(CATS).map(([k,l])=>checkbox(l,(r.cat1||{})[k],'cat1.'+k)).join('')}</div><div class="check-row" style="margin-top:8px">${Object.entries(CATS2).map(([k,l])=>checkbox(l,(r.cat2||{})[k],'cat2.'+k)).join('')}</div></div><div class="sec" id="sec-urgency"><div class="sec-title">Degree of Urgency</div><div class="radio-row">${Object.entries(URGENCY).map(([k,l])=>radio('urgency',l,k,r.urgency===k,'urgency')).join('')}</div></div><div class="sec" id="sec-reason-detail"><div class="sec-title">Reason / Detail</div>${reasonDetailField('Select reason / detail (optional prefix appears in front in ALL CAPS)', r.reasonDetail)}</div><div class="sec collapsible-sec collapsed" id="sec-monitoring" ${postFindingsStyle}><div class="sec-collapse-head" role="button" tabindex="0" aria-expanded="false"><div class="sec-collapse-left"><div class="sec-title">Monitoring Status (Progress)</div><span class="sec-optional-tag">Optional</span></div><span class="sec-collapse-chev">▾</span></div><div class="sec-collapse-body"><div class="table-scroll"><table class="editrows"><thead><tr><th>Insp. Date</th><th>By</th><th>Result</th><th>Insp. Date</th><th>By</th><th>Result</th></tr></thead><tbody>${(r.monitoring||[]).map((m,i)=>`<tr><td><input type="date" data-path="monitoring.${i}.d1" value="${m.d1||''}"/></td><td><input type="text" data-path="monitoring.${i}.b1" value="${escAttr(m.b1)}"/></td><td><input type="text" data-path="monitoring.${i}.r1" value="${escAttr(m.r1)}"/></td><td><input type="date" data-path="monitoring.${i}.d2" value="${m.d2||''}"/></td><td><input type="text" data-path="monitoring.${i}.b2" value="${escAttr(m.b2)}"/></td><td><input type="text" data-path="monitoring.${i}.r2" value="${escAttr(m.r2)}"/></td></tr>`).join('')}</tbody></table></div></div></div><div class="sec collapsible-sec collapsed" id="sec-spare-part" ${postFindingsStyle}><div class="sec-collapse-head" role="button" tabindex="0" aria-expanded="false"><div class="sec-collapse-left"><div class="sec-title">Spare Part Status</div><span class="sec-optional-tag">Optional</span></div><span class="sec-collapse-chev">▾</span></div><div class="sec-collapse-body"><div class="hint" style="font-size:.65rem;color:var(--text-sec);margin-bottom:6px">Row 1</div><div class="grid g5">${field('Stock:','spStock',r.spStock)}${field('Stock Qty','spStockQty',r.spStockQty)}${field('Stock: Critical','spStockCritical',r.spStockCritical)}${field('Checked by','spCheckedBy',r.spCheckedBy)}${field('Qty','spQty',r.spQty)}</div><div class="hint" style="font-size:.65rem;color:var(--text-sec);margin:10px 0 6px">Row 2</div><div class="grid g5">${field('Location','spLocation',r.spLocation)}${field('Check by','spCheckBy',r.spCheckBy)}${field('Request date','spRequestDate',r.spRequestDate,'date')}${field('Delivery date','spDeliveryDate',r.spDeliveryDate,'date')}${field('Location (2)','spLocation2',r.spLocation2)}</div></div></div><div class="sec" id="sec-request-action"><div class="sec-title">Request of Action</div>${multiSelectField('Request of action','requestOfAction',r.requestOfAction,REQUEST_ACTION_OPTIONS,false,'Select request of action...','Search action...',true)}</div><div class="sec" id="sec-history" style="${historySyncInfo.matchedCount > 0 ? '' : 'display:none'}"><div class="sec-header"><div class="sec-title">History (Last 3 Changing Dates)</div><button type="button" class="btn btn-ghost btn-sm" id="acm-history-refresh-btn" title="Re-populate from previous records matching Title, Line/Equipment, and No.">↻ Refresh from Records</button></div><div id="acm-history-hint" class="history-hint ${historySyncInfo.matchedCount > 0 ? 'has-matches' : ''}">${esc(getHistoryHintText(historySyncInfo))}</div><div class="table-scroll compact-scroll"><table class="editrows"><thead><tr><th>#</th><th style="width:155px">Date</th><th>Remark</th></tr></thead><tbody>${(r.history||[]).map((h,i)=>`<tr><td style="width:30px">${i+1})</td><td><input type="date" data-path="history.${i}.date" value="${escAttr(h.date)}"/></td><td><input type="text" data-path="history.${i}.remark" value="${escAttr(h.remark)}" placeholder="Auto-filled from previous matching memos or enter manually..."/></td></tr>`).join('')}</tbody></table></div></div><div class="sec" id="sec-action" ${postFindingsStyle}><div class="sec-title">Action</div><div class="grid g3">${field('Date','actionDate',r.actionDate,'date','readonly class="locked-field" tabindex="-1"')}${multiSelectField('Done By','actDoneBy',r.actDoneBy,TECH_NAMES)}${groupField('Group','actGroup',agBase,agVendor)}</div><div class="grid g2" style="margin-top:10px">${field('Start time','actStartTime',r.actStartTime,'time')}${field('End time','actEndTime',r.actEndTime,'time','readonly class="locked-field" tabindex="-1"')}</div><div style="margin-top:10px"><div class="f-wrap"><span>Category</span><div class="radio-row">${Object.entries(ACTION_CAT).map(([k,l])=>radio('actionCat',l,k,r.actionCat===k,'actionCat')).join('')}</div></div></div><div style="margin-top:10px">${field('Detail','actionDetail',r.actionDetail,'textarea')}</div></div><div class="sec" id="sec-result" ${postFindingsStyle}><div class="sec-title">Result</div><div class="radio-row">${Object.entries(RESULT_CAT).map(([k,l])=>radio('resultCat',l,k,r.resultCat===k,'resultCat')).join('')}</div><div class="grid g4" style="margin-top:10px">${field('Speed (m/min)','paramSpeed',r.paramSpeed)}${field('Temp (°C)','paramTemp',r.paramTemp)}${field('Current (A)','paramCurrent',r.paramCurrent)}${field('Voltage (V)','paramVoltage',r.paramVoltage)}</div><div style="margin-top:10px">${field('Detail / Status','resultDetail',r.resultDetail,'textarea')}</div></div><div class="sec" id="sec-parts" ${partsSecStyle}><div class="sec-title">Parts Records</div><div class="table-scroll"><table class="editrows"><thead><tr><th>No.</th><th>Item/Equipment name</th><th>Specification</th><th>Part</th><th>Qty</th><th>Dismantle part status</th><th>SAP No / Others</th></tr></thead><tbody>${(r.parts||[]).map((p,i)=>`<tr><td style="width:30px">${i+1}</td><td><input type="text" data-path="parts.${i}.item" value="${escAttr(p.item)}"/></td><td><input type="text" data-path="parts.${i}.spec" value="${escAttr(p.spec)}"/></td><td><input type="text" data-path="parts.${i}.part" value="${escAttr(p.part)}"/></td><td><input type="text" data-path="parts.${i}.qty" value="${escAttr(p.qty)}"/></td><td><input type="text" data-path="parts.${i}.dismantle" value="${escAttr(p.dismantle)}"/></td><td><input type="text" data-path="parts.${i}.sap" value="${escAttr(p.sap)}"/></td></tr>`).join('')}</tbody></table></div></div><div class="sec" id="sec-checklist" ${postFindingsStyle}><div class="sec-title">Completion Checklist</div><div class="check-row">${checkbox('Create Notification',(r.flags||{}).createNotification,'flags.createNotification')}${checkbox('Create Work Order',(r.flags||{}).createWorkOrder,'flags.createWorkOrder')}${checkbox('Release Work Order',(r.flags||{}).releaseWorkOrder,'flags.releaseWorkOrder')}${checkbox('GMPS',(r.flags||{}).gmps,'flags.gmps')}</div><div class="check-row" style="margin-top:8px">${checkbox('Time Confirmation',(r.flags||{}).timeConfirmation,'flags.timeConfirmation')}${checkbox('TECO',(r.flags||{}).teco,'flags.teco')}${checkbox('Business Completion',(r.flags||{}).businessCompletion,'flags.businessCompletion')}</div></div><div class="sec" id="sec-signoff" ${postFindingsStyle}><div class="sec-title">Sign-off</div><div class="grid g3">${multiSelectField('Done By (TECH)','doneByName',r.doneByName,TECH_NAMES,true)}${selectField('Check By (TO)','checkByName',r.checkByName,TO_NAMES)}${selectField('Confirmed By (TE/E/SE)','confirmedByName',r.confirmedByName,CONF_NAMES)}</div></div><div class="form-toolbar" style="justify-content:flex-end;margin-top:14px;margin-bottom:0"><div class="btn-row"><button type="button" class="btn btn-success" id="acm-submit-btn-bottom">Submit ✔</button><button type="button" class="btn btn-primary" id="acm-view-btn-bottom">View Memo ➜</button></div></div></div>`;
 
     bindRefImageSection(container, r);
     refreshToolbarStatus(container, r);
@@ -4571,6 +4892,8 @@
   // =========================================================
   function renderDocument(container) {
     const r = getActive(); if(!r) { container.innerHTML = `<div class="table-panel"><div class="empty-state">No record selected. Go to <b>Memo Details</b> to create one.</div></div>`; return; }
+    const me5DocPulleys = getRecordMe5PulleyDetails(r);
+    if (me5DocPulleys.length > 0) applyMe5PulleyDetailsToAcmRecord(r, me5DocPulleys);
     const LW = 470, RW = 258, options = state.records.filter(rec=>!rec.isDraft || String(rec.createdAt)===String(r.createdAt)).slice().sort((a,b)=>b.createdAt-a.createdAt).map(x => `<option value="${x.createdAt}" ${String(x.createdAt)===String(r.createdAt)?'selected':''}>${x.isDraft?'[Draft] ':(x.syncPending?'[Pending Sync] ':'')}BHS/ACM ${x.reportNo||'N/A'}</option>`).join('');
     let h_dd = r.dd||'', h_mm = r.mm||'', h_yy = r.yy||''; if(r.happeningDate){ const p=r.happeningDate.split('-'); if(p.length===3){h_yy=p[0].slice(-2);h_mm=p[1];h_dd=p[2]} }
     let a_dd = r.actDd||'', a_mm = r.actMm||'', a_yy = r.actYy||''; if(r.actionDate){ const p=r.actionDate.split('-'); if(p.length===3){a_yy=p[0].slice(-2);a_mm=p[1];a_dd=p[2]} }
@@ -4660,6 +4983,8 @@
     }
 
     syncRecordTimesFromPhotos(r);
+    const me5NewDocPulleys = getRecordMe5PulleyDetails(r);
+    if (me5NewDocPulleys.length > 0) applyMe5PulleyDetailsToAcmRecord(r, me5NewDocPulleys);
 
     const selectableRecs = state.records
       .filter(x => !x.isDraft || String(x.createdAt) === String(r.createdAt))
@@ -4843,6 +5168,7 @@
                     <td colspan="4" class="nd-notes-box nd-notes-compact">
                       <div class="nd-notes-lbl">Reason / Detail:</div>
                       <div class="nd-notes-body">${escHtml(r.reasonDetail) || '—'}</div>
+                      ${renderMe5PulleyMatrixHtml(me5NewDocPulleys, true)}
                     </td>
                   </tr>
                   <tr>
