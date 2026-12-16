@@ -312,7 +312,7 @@
   #acm-root .doc-checklist-row{display:flex;align-items:center;gap:6px;font-size:11px;margin-bottom:2px}
   #acm-root .doc-checkbox{display:inline-block;width:11px;height:11px;border:1px solid #000;text-align:center;line-height:10px;font-size:9px;font-weight:800;margin-right:5px}
   #acm-root .doc-footer-code{text-align:right;font-size:10px;margin-top:8px}
-  .tc{text-align:center} .vm{vertical-align:middle} .b{font-weight:700}
+  .tc,#acm-root .tc{text-align:center} .vm,#acm-root .vm{vertical-align:middle} .b,#acm-root .b{font-weight:700}
   /* New Memo View (PPM-inspired A4 Document Layout) */
   #acm-root .newdoc-scroll{overflow-x:auto;overflow-y:auto;background:#cbd5e1;padding:24px 14px;border-radius:12px;max-height:calc(100vh - 140px)}
   #acm-root .newdoc-scale-wrap{margin:0 auto;position:relative}
@@ -5288,8 +5288,8 @@
       ? filledParts.map(p => `
         <tr>
           <td class="tc b">${p.idx}</td>
-          <td>${escHtml(p.item) || '—'}</td>
-          <td>${escHtml(p.spec) || '—'}</td>
+          <td class="tc">${escHtml(p.item) || '—'}</td>
+          <td class="tc">${escHtml(p.spec) || '—'}</td>
           <td class="tc">${escHtml(p.part) || '—'}</td>
           <td class="tc mono-font">${escHtml(p.qty) || '—'}</td>
           <td class="tc">${escHtml(p.dismantle) || '—'}</td>
