@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json" id="acm-manifest-link">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f2937'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-size='22' font-weight='800'%3EACM%3C/text%3E%3C/svg%3E">
 <meta name="theme-color" content="#1f2937">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BHS ACM">
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>BHS Operation &amp; Maintenance Action Memo (ACM)</title>
@@ -369,6 +370,27 @@
   #acm-update-banner .upd-btn-now:disabled{opacity:.7;cursor:wait}
   #acm-update-banner .upd-btn-later{border:1px solid #4b5563;background:transparent;color:#d1d5db;padding:7px 10px;border-radius:8px;font-size:.76rem;font-weight:700;cursor:pointer}
   #acm-update-banner .upd-btn-later:hover{background:rgba(255,255,255,.08)}
+  /* First-Time Mobile PWA Install Notification Banner & Topbar Pill */
+  #acm-install-banner{position:fixed;left:12px;right:12px;bottom:14px;max-width:520px;margin:0 auto;background:#111827;color:#f9fafb;border:1px solid #374151;border-radius:14px;padding:12px 14px;box-shadow:0 14px 32px rgba(0,0,0,.36);z-index:99989;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;animation:acmFadeIn .22s ease}
+  #acm-install-banner .inst-left{display:flex;align-items:center;gap:11px;flex:1;min-width:210px}
+  #acm-install-banner .inst-icon{width:40px;height:40px;border-radius:10px;background:#1f2937;border:1px solid #4b5563;color:#ffffff;font-weight:900;font-size:.82rem;letter-spacing:.03em;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,.28)}
+  #acm-install-banner .inst-title{font-size:.84rem;font-weight:800;color:#ffffff;line-height:1.25}
+  #acm-install-banner .inst-notes{font-size:.73rem;color:#d1d5db;margin-top:2px;line-height:1.35}
+  #acm-install-banner .inst-actions{display:flex;gap:6px;flex-shrink:0;margin-left:auto}
+  #acm-install-banner .inst-btn-now{border:none;background:#2563eb;color:#ffffff;padding:7px 13px;border-radius:8px;font-size:.76rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:background .15s}
+  #acm-install-banner .inst-btn-now:hover{background:#1d4ed8}
+  #acm-install-banner .inst-btn-later{border:1px solid #4b5563;background:transparent;color:#d1d5db;padding:7px 10px;border-radius:8px;font-size:.76rem;font-weight:700;cursor:pointer;transition:background .15s}
+  #acm-install-banner .inst-btn-later:hover{background:rgba(255,255,255,.08)}
+  #acm-root .install-app-pill{border:1px solid #93c5fd;background:#eff6ff;color:#1d4ed8;padding:4px 10px;border-radius:999px;font-size:.72rem;font-weight:700;cursor:pointer;display:none;align-items:center;gap:4px;transition:all .15s}
+  #acm-root .install-app-pill.visible{display:inline-flex}
+  #acm-root .install-app-pill:hover{background:#dbeafe;border-color:#60a5fa}
+  #acm-install-guide-overlay{position:fixed;inset:0;background:rgba(15,23,42,.72);z-index:100002;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(2px);font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;animation:acmFadeIn .18s ease}
+  #acm-install-guide-box{background:#ffffff;border:1px solid #e5e7eb;border-radius:14px;padding:20px 22px;width:94%;max-width:400px;box-shadow:0 16px 36px rgba(0,0,0,.26);color:#1f2937}
+  #acm-install-guide-box h4{margin:0 0 8px;font-size:1rem;font-weight:800;color:#111827;display:flex;align-items:center;gap:8px}
+  #acm-install-guide-box ol{margin:8px 0 16px;padding-left:20px;font-size:.83rem;color:#374151;line-height:1.55}
+  #acm-install-guide-box li{margin-bottom:6px}
+  #acm-install-guide-close{width:100%;border:none;background:#2563eb;color:#ffffff;padding:9px 14px;border-radius:8px;font-size:.82rem;font-weight:700;cursor:pointer}
+  #acm-install-guide-close:hover{background:#1d4ed8}
   /* Exit Confirmation Guard Modal & App Closed Safely Screen (PPM Reference Style) */
   #acm-exit-overlay{position:fixed;inset:0;background:rgba(15,23,42,.72);z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .18s ease;backdrop-filter:blur(2px);font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
   #acm-exit-overlay.active{opacity:1;pointer-events:auto}
@@ -413,7 +435,7 @@
     @page{size:A4 portrait;margin:8mm 9mm}
     body,html{margin:0;padding:0;background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     #acm-root{background:#fff!important;min-height:0!important}
-    #acm-root .topbar,#acm-root .doc-toolbar,#acm-modal-overlay,#acm-lightbox-overlay,#acm-comp-fs-overlay,#acm-update-banner,#acm-exit-overlay,#acm-exit-toast{display:none!important}
+    #acm-root .topbar,#acm-root .doc-toolbar,#acm-modal-overlay,#acm-lightbox-overlay,#acm-comp-fs-overlay,#acm-update-banner,#acm-install-banner,#acm-install-guide-overlay,#acm-exit-overlay,#acm-exit-toast{display:none!important}
     #acm-root .wrap{padding:0!important;margin:0!important;max-width:none!important}
     #acm-root .doc-scroll,#acm-root .newdoc-scroll{padding:0!important;background:transparent!important;overflow:visible!important;max-height:none!important;border-radius:0!important}
     #acm-root .doc-scale-wrap,#acm-root .newdoc-scale-wrap{width:100%!important;height:auto!important;margin:0!important}
@@ -1013,8 +1035,12 @@
     } else {
       badgeHtml = `<span class="net-badge net-online"><span class="net-dot"></span>Online • Synced</span>`;
     }
+    const canShowTopInstall = Boolean(window._acmCanPromptInstall && window._acmCanPromptInstall());
+    const installPillHtml = `<button type="button" class="install-app-pill ${canShowTopInstall ? 'visible' : ''}" id="acm-top-install-btn" title="Install BHS ACM App">📲 Install App</button>`;
     const refreshIndHtml = `<span class="refresh-indicator ${state.isAutoRefreshing ? 'visible' : ''}" id="acm-refresh-ind" aria-live="polite" title="Refreshing data"><span class="refresh-spin">↻</span></span>`;
-    wrap.innerHTML = badgeHtml + refreshIndHtml;
+    wrap.innerHTML = installPillHtml + badgeHtml + refreshIndHtml;
+    const topInstBtn = document.getElementById('acm-top-install-btn');
+    if (topInstBtn) topInstBtn.addEventListener('click', () => { if (typeof window._acmTriggerInstallPrompt === 'function') window._acmTriggerInstallPrompt(); });
     const manualBtn = document.getElementById('acm-manual-sync-btn');
     if (manualBtn) manualBtn.addEventListener('click', () => syncOfflineQueue(true, true));
     const retryBtn = document.getElementById('acm-retry-read-btn');
@@ -6116,6 +6142,253 @@
       }
     }, 15 * 60 * 1000);
   }
+})();
+
+(function initAppInstaller() {
+  const INSTALL_DISMISSED_KEY = 'bhs-acm-install-dismissed-ts';
+  const INSTALLED_FLAG_KEY = 'bhs-acm-pwa-installed-v1';
+  const DISMISS_COOLDOWN_MS = 3 * 24 * 60 * 60 * 1000; // Re-offer after 3 days if dismissed
+  let deferredInstallPrompt = null;
+  let bannerShownThisSession = false;
+
+  function isStandaloneMode() {
+    try {
+      if (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || window.matchMedia('(display-mode: minimal-ui)').matches)) {
+        return true;
+      }
+      if (window.navigator && window.navigator.standalone === true) return true;
+      if (document.referrer && document.referrer.includes('android-app://')) return true;
+    } catch (_) {}
+    return false;
+  }
+
+  const ua = (navigator.userAgent || '').toLowerCase();
+  const isAndroid = /android/.test(ua);
+  const isIOS = /iphone|ipad|ipod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isMobileDevice = isAndroid || isIOS || /mobile/.test(ua);
+
+  function wasRecentlyDismissed() {
+    try {
+      if (window.sessionStorage && window.sessionStorage.getItem('acm-install-later') === '1') return true;
+      const raw = window.localStorage && window.localStorage.getItem(INSTALL_DISMISSED_KEY);
+      if (!raw) return false;
+      const ts = Number(raw);
+      if (!isNaN(ts) && (Date.now() - ts) < DISMISS_COOLDOWN_MS) return true;
+    } catch (_) {}
+    return false;
+  }
+
+  function isMarkedInstalled() {
+    if (isStandaloneMode()) return true;
+    try {
+      return Boolean(window.localStorage && window.localStorage.getItem(INSTALLED_FLAG_KEY) === '1');
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function refreshTopInstallPill() {
+    const btn = document.getElementById('acm-top-install-btn');
+    if (!btn) return;
+    const show = !isStandaloneMode() && Boolean(deferredInstallPrompt || isMobileDevice);
+    btn.classList.toggle('visible', show);
+  }
+
+  // Fallback manifest generator if ./manifest.json is missing or incomplete on the hosting server
+  async function ensureValidWebManifest() {
+    if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;
+    try {
+      const res = await fetch('./manifest.json', { cache: 'no-cache' });
+      if (res.ok) {
+        const mj = await res.json();
+        if (mj && mj.name && Array.isArray(mj.icons) && mj.icons.length > 0) return;
+      }
+    } catch (_) {}
+
+    try {
+      const generatePngIcon = (size) => {
+        const c = document.createElement('canvas');
+        c.width = size; c.height = size;
+        const ctx = c.getContext('2d');
+        const r = Math.round(size * 0.22);
+        ctx.fillStyle = '#1f2937';
+        ctx.beginPath();
+        ctx.moveTo(r, 0);
+        ctx.arcTo(size, 0, size, size, r);
+        ctx.arcTo(size, size, 0, size, r);
+        ctx.arcTo(0, size, 0, 0, r);
+        ctx.arcTo(0, 0, size, 0, r);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `800 ${Math.round(size * 0.33)}px Arial, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('ACM', size / 2, size * 0.53);
+        return c.toDataURL('image/png');
+      };
+
+      const fallbackManifest = {
+        id: './',
+        name: 'BHS Operation & Maintenance Action Memo (ACM)',
+        short_name: 'BHS ACM',
+        description: 'KLIA Terminal 1 BHS Operation & Maintenance Action Memo (ACM) Dashboard',
+        start_url: window.location.pathname || './',
+        scope: './',
+        display: 'standalone',
+        orientation: 'any',
+        background_color: '#f3f4f6',
+        theme_color: '#1f2937',
+        icons: [
+          { src: generatePngIcon(192), sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+          { src: generatePngIcon(512), sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(fallbackManifest)], { type: 'application/manifest+json' });
+      const blobUrl = URL.createObjectURL(blob);
+      const link = document.getElementById('acm-manifest-link') || document.querySelector('link[rel="manifest"]');
+      if (link) link.setAttribute('href', blobUrl);
+    } catch (_) {}
+  }
+
+  function showManualInstallGuide() {
+    document.getElementById('acm-install-guide-overlay')?.remove();
+    const overlay = document.createElement('div');
+    overlay.id = 'acm-install-guide-overlay';
+    const stepsHtml = isIOS
+      ? `<ol>
+           <li>Tap the <b>Share</b> button <span style="display:inline-block;padding:1px 6px;background:#f3f4f6;border:1px solid #d1d5db;border-radius:4px;font-weight:700">⎋</span> in Safari's toolbar.</li>
+           <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
+           <li>Tap <b>Add</b> in the top-right corner to install <b>BHS ACM</b>.</li>
+         </ol>`
+      : `<ol>
+           <li>Tap the browser menu icon <span style="display:inline-block;padding:1px 6px;background:#f3f4f6;border:1px solid #d1d5db;border-radius:4px;font-weight:800">⋮</span> in the top-right corner of Chrome.</li>
+           <li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li>
+           <li>Confirm <b>Install</b> to add <b>BHS ACM</b> to your phone's app drawer &amp; home screen.</li>
+         </ol>`;
+
+    overlay.innerHTML = `
+      <div id="acm-install-guide-box">
+        <h4>📲 Install BHS ACM App</h4>
+        <div style="font-size:.8rem;color:#4b5563">Install the BHS ACM dashboard on your phone for one-tap access, full-screen view, and offline memo entry:</div>
+        ${stepsHtml}
+        <button type="button" id="acm-install-guide-close">Got It</button>
+      </div>
+    `;
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+    overlay.querySelector('#acm-install-guide-close').addEventListener('click', () => overlay.remove());
+    document.body.appendChild(overlay);
+  }
+
+  async function triggerInstallFlow() {
+    const banner = document.getElementById('acm-install-banner');
+    if (deferredInstallPrompt) {
+      const promptEvent = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      try {
+        await promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          try { window.localStorage && window.localStorage.setItem(INSTALLED_FLAG_KEY, '1'); } catch (_) {}
+          if (banner) banner.remove();
+        }
+      } catch (_) {
+        showManualInstallGuide();
+      }
+      refreshTopInstallPill();
+    } else {
+      if (banner) banner.remove();
+      showManualInstallGuide();
+    }
+  }
+
+  function removeInstallBanner(saveDismiss = false) {
+    const banner = document.getElementById('acm-install-banner');
+    if (banner) banner.remove();
+    if (saveDismiss) {
+      try {
+        window.sessionStorage && window.sessionStorage.setItem('acm-install-later', '1');
+        window.localStorage && window.localStorage.setItem(INSTALL_DISMISSED_KEY, String(Date.now()));
+      } catch (_) {}
+    }
+    refreshTopInstallPill();
+  }
+
+  function showInstallBanner(forceShow = false) {
+    if (isStandaloneMode()) return;
+    if (!forceShow && (isMarkedInstalled() || wasRecentlyDismissed())) return;
+    if (document.getElementById('acm-update-banner')) return; // Yield if an app update banner is visible
+
+    bannerShownThisSession = true;
+    let banner = document.getElementById('acm-install-banner');
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.id = 'acm-install-banner';
+      banner.setAttribute('role', 'dialog');
+      banner.setAttribute('aria-live', 'polite');
+      document.body.appendChild(banner);
+    }
+
+    const hasNativePrompt = Boolean(deferredInstallPrompt);
+    const subText = hasNativePrompt
+      ? 'Install BHS ACM on your phone for faster access, full-screen view & offline memo entry.'
+      : (isIOS
+        ? 'Add BHS ACM to your iPhone/iPad Home Screen for one-tap full-screen access.'
+        : 'Add BHS ACM to your Android phone as an app for one-tap full-screen & offline access.');
+
+    banner.innerHTML = `
+      <div class="inst-left">
+        <div class="inst-icon">ACM</div>
+        <div style="flex:1;min-width:0">
+          <div class="inst-title">Install BHS ACM App</div>
+          <div class="inst-notes">${subText}</div>
+        </div>
+      </div>
+      <div class="inst-actions">
+        <button type="button" class="inst-btn-later" id="acm-inst-later">Later</button>
+        <button type="button" class="inst-btn-now" id="acm-inst-now">📲 ${hasNativePrompt ? 'Install' : 'How to Install'}</button>
+      </div>
+    `;
+
+    banner.querySelector('#acm-inst-later').onclick = () => removeInstallBanner(true);
+    banner.querySelector('#acm-inst-now').onclick = () => triggerInstallFlow();
+    refreshTopInstallPill();
+  }
+
+  // Expose helpers so topbar "📲 Install App" pill works seamlessly
+  window._acmCanPromptInstall = () => !isStandaloneMode() && Boolean(deferredInstallPrompt || isMobileDevice);
+  window._acmTriggerInstallPrompt = () => triggerInstallFlow();
+
+  if (isStandaloneMode()) return;
+
+  ensureValidWebManifest();
+
+  // Android Chrome / Edge / Samsung Internet native PWA install event
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    try { window.localStorage && window.localStorage.removeItem(INSTALLED_FLAG_KEY); } catch (_) {}
+    refreshTopInstallPill();
+    showInstallBanner(false);
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    try { window.localStorage && window.localStorage.setItem(INSTALLED_FLAG_KEY, '1'); } catch (_) {}
+    removeInstallBanner(false);
+  });
+
+  // First-time mobile visitors (Android / iOS): automatically display install notification shortly after opening link
+  window.addEventListener('load', () => {
+    refreshTopInstallPill();
+    if (isMobileDevice) {
+      setTimeout(() => {
+        if (!bannerShownThisSession && !isStandaloneMode()) {
+          showInstallBanner(false);
+        }
+      }, 1800);
+    }
+  });
 })();
 </script>
 </body>
