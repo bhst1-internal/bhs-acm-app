@@ -18,7 +18,7 @@
  */
 
 // Bump CACHE_VERSION alongside APP_VERSION in index.html and version.json on every release
-const CACHE_VERSION = '1.0.2';
+const CACHE_VERSION = '1.0.3';
 const CACHE_NAME = `bhs-acm-v${CACHE_VERSION}`;
 const RUNTIME_CACHE = `bhs-acm-cdn-v${CACHE_VERSION}`;
 
@@ -33,6 +33,7 @@ const CORE_SHELL_ASSETS = [
 const OPTIONAL_ASSETS = [
   './icon-192.png',
   './icon-512.png',
+  './apple-touch-icon.png',
   'https://cdn.jsdelivr.net/npm/chart.js/dist/chart.umd.js',
   'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'
 ];
@@ -92,7 +93,11 @@ self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     try {
       const shellCache = await caches.open(CACHE_NAME);
-      await shellCache.addAll(CORE_SHELL_ASSETS);
+      await Promise.all(
+        CORE_SHELL_ASSETS.map((assetUrl) =>
+          shellCache.add(new Request(assetUrl, { cache: 'reload' }))
+        )
+      );
 
       // Best-effort cache for icons and CDN libraries
       const cdnCache = await caches.open(RUNTIME_CACHE);
@@ -100,7 +105,10 @@ self.addEventListener('install', (event) => {
         OPTIONAL_ASSETS.map(async (assetUrl) => {
           try {
             const isExternal = assetUrl.startsWith('http');
-            const req = new Request(assetUrl, { mode: isExternal ? 'cors' : 'same-origin' });
+            const req = new Request(assetUrl, {
+              mode: isExternal ? 'cors' : 'same-origin',
+              cache: 'reload'
+            });
             const res = await fetch(req);
             if (res && (res.ok || res.type === 'opaque')) {
               const targetCache = isExternal ? cdnCache : shellCache;

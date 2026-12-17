@@ -1917,6 +1917,16 @@
   }
 
   let pendingPpmOpenRequest = null;
+  const handledPpmOpenRequestKeys = new Set();
+
+  function getPpmOpenRequestKey(openReq) {
+    if (!openReq || typeof openReq !== 'object') return '';
+    return String(
+      openReq.requestId ||
+      openReq.createdAt ||
+      `${openReq.acmReportNo || ''}|${openReq.acmCreatedAt || ''}|${openReq.ppmReportNo || ''}|${normPpmLineCode(openReq.lineEquipment)}|${normPpmEquipNo(openReq.equipNo)}`
+    );
+  }
 
   function normPpmLineCode(val) {
     const raw = String(val || '').trim().toUpperCase();
@@ -2050,8 +2060,20 @@
       if (encoded.length < 16000) targetUrl += `#acmOpenPpm=${encoded}`;
     } catch (_) {}
 
+    const isMobileOrStandaloneApp = (() => {
+      try {
+        const ua = (navigator.userAgent || '').toLowerCase();
+        if (/android|iphone|ipad|ipod|mobile/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return true;
+        if (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || window.matchMedia('(display-mode: minimal-ui)').matches)) return true;
+        if (window.navigator && window.navigator.standalone === true) return true;
+      } catch (_) {}
+      return false;
+    })();
+
     let ppmWin = null;
-    try { ppmWin = window.open(targetUrl, '_blank'); } catch (_) { ppmWin = null; }
+    if (!isMobileOrStandaloneApp) {
+      try { ppmWin = window.open(targetUrl, '_blank'); } catch (_) { ppmWin = null; }
+    }
 
     if (!ppmWin) {
       if (typeof window._acmAllowExitForReload === 'function') window._acmAllowExitForReload();
@@ -2060,18 +2082,25 @@
     }
 
     let sentCount = 0;
+    let pollTimer = null;
+    const stopPpmPolling = () => {
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      window.removeEventListener('message', msgHandler);
+    };
     const msgHandler = (ev) => {
-      if (ev && ev.data && ev.data.type === 'BHS_PPM_READY_FOR_ACM') {
+      if (!ev || !ev.data) return;
+      if (ev.data.type === 'BHS_PPM_READY_FOR_ACM') {
         try { ppmWin.postMessage(openPayload, '*'); } catch (_) {}
-        window.removeEventListener('message', msgHandler);
+        stopPpmPolling();
+      } else if (ev.data.type === 'BHS_PPM_ACK_OPEN_FROM_ACM') {
+        stopPpmPolling();
       }
     };
     window.addEventListener('message', msgHandler);
-    const pollTimer = setInterval(() => {
+    pollTimer = setInterval(() => {
       sentCount++;
-      if (!ppmWin || ppmWin.closed || sentCount > 14) {
-        clearInterval(pollTimer);
-        window.removeEventListener('message', msgHandler);
+      if (!ppmWin || ppmWin.closed || sentCount > 5) {
+        stopPpmPolling();
         return;
       }
       try { ppmWin.postMessage(openPayload, '*'); } catch (_) {}
@@ -2153,20 +2182,35 @@
 
   async function openOrCreateAcmFromPpmJump(openReq, allowCreateFallback = true) {
     if (!openReq || typeof openReq !== 'object') return false;
+    const reqKey = getPpmOpenRequestKey(openReq);
+    const alreadyHandled = Boolean(reqKey && handledPpmOpenRequestKeys.has(reqKey));
+
     const matched = findMatchingAcmRecordForPpmOpen(openReq);
     if (matched) {
       pendingPpmOpenRequest = null;
-      // Upgrade Before image if streamed via postMessage onto a draft without Base64 photo
+      let upgraded = false;
+      // Upgrade Before image or ME5 matrix silently if streamed via postMessage onto a draft without Base64 photo
       if (openReq.fallbackItem && Array.isArray(openReq.fallbackItem.pulleyDetails) && openReq.fallbackItem.pulleyDetails.length > 0) {
-        applyMe5PulleyDetailsToAcmRecord(matched, openReq.fallbackItem.pulleyDetails);
+        if (applyMe5PulleyDetailsToAcmRecord(matched, openReq.fallbackItem.pulleyDetails)) upgraded = true;
       }
       if (matched.isDraft && openReq.fallbackItem && openReq.fallbackItem.beforeImage && (!matched.beforeImage || !String(matched.beforeImage).startsWith('data:image/'))) {
         matched.beforeImage = openReq.fallbackItem.beforeImage;
         if (openReq.fallbackItem.beforeImageDate) matched.beforeImageDate = openReq.fallbackItem.beforeImageDate;
         if (openReq.fallbackItem.beforeImageTime) matched.beforeImageTime = openReq.fallbackItem.beforeImageTime;
         syncRecordTimesFromPhotos(matched);
-        await saveRecords();
+        upgraded = true;
       }
+      if (upgraded) await saveRecords();
+
+      // If this jump request was already processed, NEVER force state.tab back to Memo View / Memo Details!
+      if (alreadyHandled) {
+        if (upgraded && state.tab === 'input' && String(state.activeId) === String(matched.createdAt)) {
+          render();
+        }
+        return true;
+      }
+
+      if (reqKey) handledPpmOpenRequestKeys.add(reqKey);
       state.activeId = matched.createdAt;
       state.showErrors = false;
       state.isDirty = Boolean(matched.isDraft);
@@ -2176,12 +2220,18 @@
       return true;
     }
 
+    if (alreadyHandled) {
+      pendingPpmOpenRequest = null;
+      return true;
+    }
+
     if (!allowCreateFallback) {
       pendingPpmOpenRequest = openReq;
       return false;
     }
 
     if (openReq.fallbackItem && typeof openReq.fallbackItem === 'object') {
+      if (reqKey) handledPpmOpenRequestKeys.add(reqKey);
       pendingPpmOpenRequest = null;
       return await ingestPpmHandoffPayload({
         type: 'BHS_PPM_TO_ACM_HANDOFF',
@@ -2285,10 +2335,20 @@
       try {
         if (window.localStorage) window.localStorage.removeItem(PPM_TO_ACM_HANDOFF_KEY);
       } catch (_) {}
+      try {
+        if (ev.source && typeof ev.source.postMessage === 'function') {
+          ev.source.postMessage({ type: 'BHS_ACM_ACK_HANDOFF_FROM_PPM', createdAt: ev.data.createdAt || '' }, '*');
+        }
+      } catch (_) {}
       ingestPpmHandoffPayload(ev.data);
     } else if (ev.data.type === 'BHS_PPM_OPEN_LINKED_ACM') {
       try {
         if (window.localStorage) window.localStorage.removeItem(PPM_TO_ACM_OPEN_KEY);
+      } catch (_) {}
+      try {
+        if (ev.source && typeof ev.source.postMessage === 'function') {
+          ev.source.postMessage({ type: 'BHS_ACM_ACK_OPEN_FROM_PPM', createdAt: ev.data.createdAt || '' }, '*');
+        }
       } catch (_) {}
       if (pendingPpmOpenRequest) {
         pendingPpmOpenRequest = ev.data;
@@ -5617,6 +5677,11 @@
         b.addEventListener('click', async () => { 
           const targetTab = b.getAttribute('data-tab');
           if (state.tab === 'input' && targetTab !== 'input' && state.isDirty) { const discard = await showModal("Unsaved Changes Detected", "You have entered or modified data that has not been submitted yet.\n\nPlease click \"Submit ✔\" to record your data, or click \"Discard Data\" to abandon your recent changes.", "unsaved"); if (!discard) return; revertActiveRecord(); }
+          if (pendingPpmOpenRequest) {
+            const rk = getPpmOpenRequestKey(pendingPpmOpenRequest);
+            if (rk) handledPpmOpenRequestKeys.add(rk);
+            pendingPpmOpenRequest = null;
+          }
           state.tab = targetTab; render();
           if (targetTab === 'input' && !navigator.onLine) notifyOfflineEntry(false);
         });
@@ -5996,7 +6061,7 @@
 <script>
 (function initAppUpdater() {
   // Bump APP_VERSION to match version.json and CACHE_NAME in sw.js on every release
-  const APP_VERSION = '1.0.2';
+  const APP_VERSION = '1.0.3';
   let waitingWorker = null;
   let swRegistration = null;
   let reloading = false;
